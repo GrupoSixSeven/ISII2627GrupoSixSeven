@@ -1,0 +1,21 @@
+@* 1. Directives *@
+@page "/competiciones/listcompeticionesparainscribirse"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using AppForSEII.Web.API
+
+@inject NavigationManager navigation
+@inject InscripcionCompeticionStateContainer inscripcionState
+@attribute [Authorize]
+
+@* 2. Markup with C# expressions *@
+<div><b>Competiciones Selected:</b> @inscripcion.Competiciones.Count</div>
+<button @onclick="@Inscribirse">Inscribirse</button>
+
+@* 3. C# logic *@
+@code {
+    private InscripcionForCreateDTO inscripcion => inscripcionState.Inscripcion;
+    private void Inscribirse() {
+        navigation.NavigateTo("/competiciones/createinscripcioncompeticion");
+    }
+}
