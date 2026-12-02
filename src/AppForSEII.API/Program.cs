@@ -83,10 +83,15 @@ using (var scope = app.Services.CreateScope()) {
 
         //it creates the DB in case it does not exist
         //this is used only while developing the system
-        if (connection2Database == "SQLite")
-            db.Database.EnsureCreated();
-        else
-            db.Database.Migrate();
+        try {
+            if (connection2Database == "SQLite")
+                db.Database.EnsureCreated();
+            else
+                db.Database.Migrate();
+        }
+        catch (Exception ex) {
+            logger.LogError(ex, "An error occurred migrating the DB.");
+        }
 
 
         //it sees the database
