@@ -62,6 +62,13 @@ namespace AppForSEII.API.Data {
             {
                 logger.LogError(ex, "An error occurred seeding the ClasesDeportivas in the Database.");
             }
+
+            try {
+                SeedPistas(dbContext);
+            }
+            catch (Exception ex) {
+                logger.LogError(ex, "An error occurred seeding the Pistas in the Database.");
+            }
         }
 
         public static void SeedRoles(RoleManager<IdentityRole> roleManager, List<string> roles) {
@@ -219,6 +226,64 @@ namespace AppForSEII.API.Data {
                 );
                 dbContext.SaveChanges();
             }
+        }
+
+        public static void SeedPistas(ApplicationDbContext dbContext) {
+            if (!dbContext.Pistas.Any()) {
+                var futbol = BuscarOCrearTipoDeporte(dbContext, "Fútbol");
+                var baloncesto = BuscarOCrearTipoDeporte(dbContext, "Baloncesto");
+                var tenis = BuscarOCrearTipoDeporte(dbContext, "Tenis");
+
+                dbContext.Pistas.AddRange(
+                    new Pista
+            {
+                IdPista = 0,
+                NombrePista = "Pista de tenis 1",
+                NPersonas = 4,
+                Precio = 10.00m,
+                Stock = 1,
+                TipoDeporte = tenis
+            },
+            new Pista
+            {
+                IdPista = 0,
+                NombrePista = "Pista de tenis 2",
+                NPersonas = 4,
+                Precio = 12.00m,
+                Stock = 1,
+                TipoDeporte = tenis
+            },
+            new Pista
+            {
+                IdPista = 0,
+                NombrePista = "Campo de fútbol 7",
+                NPersonas = 14,
+                Precio = 40.00m,
+                Stock = 1,
+                TipoDeporte = futbol
+            },
+            new Pista
+            {
+                IdPista = 0,
+                NombrePista = "Pista de baloncesto",
+                NPersonas = 10,
+                Precio = 25.00m,
+                Stock = 1,
+                TipoDeporte = baloncesto
+            }
+                );
+                dbContext.SaveChanges();
+            }
+        }
+
+        private static TipoDeporte BuscarOCrearTipoDeporte(ApplicationDbContext dbContext, string nombre) {
+            var tipo = dbContext.TiposDeportes.FirstOrDefault(t => t.Nombre == nombre);
+            if (tipo == null) {
+                tipo = new TipoDeporte { Id = 0, Nombre = nombre, NombreTipoDeporte = "Pistas", Descripcion = "" };
+                dbContext.TiposDeportes.Add(tipo);
+                dbContext.SaveChanges();
+            }
+            return tipo;
         }
 
         public static void SeedCompeticiones(ApplicationDbContext dbContext) {
