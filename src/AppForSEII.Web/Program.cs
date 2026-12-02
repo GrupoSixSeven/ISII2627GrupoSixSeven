@@ -90,6 +90,7 @@ builder.Services.AddScoped<IAppForSEIIAPIClient>(sp => new AppForSEIIAPIClient(U
 
 // Carrito de clases de la inscripción, compartido entre las páginas del caso de uso
 builder.Services.AddScoped<InscripcionStateContainer>();
+builder.Services.AddScoped<ReservaStateContainer>();
 
 var app = builder.Build();
 
