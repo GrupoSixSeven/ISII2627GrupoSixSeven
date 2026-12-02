@@ -18,6 +18,19 @@
             </NavLink>
         </div>
 
+               @* Enlace al caso de uso: la URL debe ser IGUAL que el @page de ListMaterialesForAlquilar.razor *@
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="/alquileres/listmaterialesforalquilar" id="AlquilarMaterial">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Alquilar material
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="/reservarpista/listarpistasparareservar" id="CreateReserva">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Reservar pistas
+            </NavLink>
+        </div>
+
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="competiciones/listcompeticionesparainscribirse" id="CreateInscripcionCompeticion">
                 <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Inscribirse a compes
@@ -106,4 +119,5 @@
     {
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
+}
 }
