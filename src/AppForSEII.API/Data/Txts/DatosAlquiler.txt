@@ -24,3 +24,30 @@ POST /api/Alquiler/CreateAlquiler
 }
 GET /api/Alquiler/GetAlquiler
 id: 1
+
+
+
+Sprint 3:
+POST /api/Alquiler/CreateAlquiler
+{
+  "nombreUsuario": "Peter", 
+  "apellidosUsuario": "Jackson",
+  "dni": "87654321X",
+  "email": "peter@uclm.es",
+  "telefono": "600987654",
+  "metodoPago": "Tarjeta",
+  "fechaAlquiler": "2026-12-04T10:00:00",
+  "materiales": [
+    {
+      "idMaterial": 1,
+      "nombreMaterial": "Balón de fútbol reglamentario",
+      "tipoMaterial": "Balón",
+      "tipoDeporte": "Fútbol",
+      "cantidad": 2,
+      "precio": 3.50,
+      "descripcion": "Alquiler para partido amistoso"
+    }
+  ]
+}
+--Email: peter@uclm.es
+--Password: OtherPass12$
