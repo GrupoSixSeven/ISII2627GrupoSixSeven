@@ -1,120 +1,113 @@
-@page "/inscripcionclases/detailinscripcion/{Id:int}"
+@page "/inscripcionclases/detailinscripcion"
 @rendermode InteractiveServer
 @using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
-@* @attribute [Authorize] *@
+@using Microsoft.AspNetCore.Components.Authorization
 @inject IAppForSEIIAPIClient apiservice
 @inject NavigationManager navigation
+
+@attribute [Authorize]
 
 <PageTitle>Detalle de la inscripción</PageTitle>
 
 <div class="container">
-    <h2>Resumen de la inscripción</h2>
+    <h3>Resumen de la inscripción</h3>
 
-    @if (errorMessage != null)
+    @if (inscripcion == null)
     {
-        <div class="alert alert-danger" id="errorMessage">@errorMessage</div>
-    }
-    else if (inscripcion == null)
-    {
-        <p><em>Cargando...</em></p>
+        <p id="ErrorMessage">@error</p>
     }
     else
     {
-        <div class="card mb-3">
-            <div class="card-body">
-                <h5 class="card-title">Datos del cliente</h5>
-                <dl class="row mb-0">
-                    <dt class="col-sm-3">Nombre</dt>
-                    <dd class="col-sm-9" id="nombreCliente">@inscripcion.NombreUsuario @inscripcion.ApellidosUsuario</dd>
+        <table class="table table-borderless table-sm">
+            <tr><th>Nombre y apellidos</th><td id="NombreApellidos">@inscripcion.NombreUsuario @inscripcion.ApellidosUsuario</td></tr>
+            <tr><th>DNI</th><td id="Dni">@inscripcion.Dni</td></tr>
+            <tr><th>Correo</th><td id="Correo">@inscripcion.Correo</td></tr>
+            <tr><th>Teléfono</th><td id="Telefono">@inscripcion.Telefono</td></tr>
+            <tr><th>Nº de inscripción</th><td id="IdInscripcion">@inscripcion.IdInscripcion</td></tr>
+            <tr><th>Fecha de inscripción</th><td id="FechaInscripcion">@inscripcion.FechaInscripcion.ToString("dd/MM/yyyy HH:mm")</td></tr>
+            <tr><th>Método de pago</th><td id="MetodoPago">@inscripcion.MetodoPago</td></tr>
+            <tr><th>Datos de pago</th><td id="DatosPago">@inscripcion.DatosPago</td></tr>
+        </table>
 
-                    <dt class="col-sm-3">DNI</dt>
-                    <dd class="col-sm-9" id="dniCliente">@inscripcion.Dni</dd>
-
-                    <dt class="col-sm-3">Correo</dt>
-                    <dd class="col-sm-9" id="correoCliente">@inscripcion.Correo</dd>
-
-                    <dt class="col-sm-3">Teléfono</dt>
-                    <dd class="col-sm-9" id="telefonoCliente">@inscripcion.Telefono</dd>
-                </dl>
-            </div>
-        </div>
-
-        <div class="card mb-3">
-            <div class="card-body">
-                <h5 class="card-title">Datos de la inscripción</h5>
-                <dl class="row mb-0">
-                    <dt class="col-sm-3">Nº de inscripción</dt>
-                    <dd class="col-sm-9" id="idInscripcion">@inscripcion.IdInscripcion</dd>
-
-                    <dt class="col-sm-3">Fecha</dt>
-                    <dd class="col-sm-9" id="fechaInscripcion">@inscripcion.FechaInscripcion.ToString("dd/MM/yyyy HH:mm")</dd>
-
-                    <dt class="col-sm-3">Método de pago</dt>
-                    <dd class="col-sm-9" id="metodoPago">@inscripcion.MetodoPago</dd>
-
-                    <dt class="col-sm-3">Datos de pago</dt>
-                    <dd class="col-sm-9" id="datosPago">@inscripcion.DatosPago</dd>
-                </dl>
-            </div>
-        </div>
-
-        <h5>Clases inscritas</h5>
-        <table class="table table-striped" id="TableOfClasesInscritas">
+        <h4>Clases inscritas</h4>
+        <table class="table" id="ClasesInscritas">
             <thead>
                 <tr>
-                    <th>Descripción</th>
-                    <th>Deporte</th>
-                    <th>Monitor</th>
-                    <th>Fecha y hora</th>
-                    <th>Plazas</th>
-                    <th>Precio</th>
-                    <th>Observaciones</th>
+                    <th scope="col">Descripción</th>
+                    <th scope="col">Deporte</th>
+                    <th scope="col">Monitor</th>
+                    <th scope="col">Fecha y hora</th>
+                    <th scope="col">Plazas</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col">Observaciones</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var item in inscripcion.ClasesInscritas)
                 {
-                    <tr id="claseInscrita_@item.ClaseDeportivaId">
+                    <tr id="ClaseInscrita_@item.ClaseDeportivaId">
                         <td>@item.Descripcion</td>
                         <td>@item.TipoDeporte</td>
                         <td>@item.Monitor</td>
                         <td>@item.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>@item.PlazasReservadas</td>
-                        <td>@((item.Precio * item.PlazasReservadas).ToString("0.00")) €</td>
+                        <td>@item.Precio.ToString("0.00") €</td>
                         <td>@(string.IsNullOrEmpty(item.Observaciones) ? "-" : item.Observaciones)</td>
                     </tr>
                 }
             </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="5" class="text-end">Precio total</th>
+                    <td id="TotalPrice">@inscripcion.PrecioTotal.ToString("0.00") €</td>
+                    <td></td>
+                </tr>
+            </tfoot>
         </table>
 
-        <h4 id="precioTotal">Total: @inscripcion.PrecioTotal.ToString("0.00") €</h4>
-
-        <button class="btn btn-primary mt-3" id="volverButton" @onclick="Volver">Volver a las clases</button>
+        <button class="btn btn-primary" id="Volver" @onclick="Volver">Volver a las clases</button>
     }
 </div>
 
 @code {
+    // El id llega por la URL: /inscripcionclases/detailinscripcion?IdInscripcion=1
     [Parameter]
-    public int Id { get; set; }
+    [SupplyParameterFromQuery]
+    public int IdInscripcion { get; set; }
 
     private InscripcionClaseDetailDTO? inscripcion;
-    private string? errorMessage;
+    private string error = "";
 
-    protected override async Task OnParametersSetAsync()
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
-        errorMessage = null;
+        // Usuario conectado
+        string userName = "";
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
+                userName = user.Identity.Name ?? "";
+        }
+
         try
         {
-            inscripcion = await apiservice.GetInscripcion2Async(Id);
+            inscripcion = await apiservice.GetInscripcion2Async(IdInscripcion);
         }
-        catch (ApiException ex) when (ex.StatusCode == 404)
+        catch (ApiException)
         {
-            errorMessage = $"No existe ninguna inscripción con id {Id}.";
+            inscripcion = null;
         }
-        catch (Exception ex)
+
+        // Solo puede ver la inscripción quien la ha hecho
+        if (inscripcion == null || !string.Equals(inscripcion.Correo, userName, StringComparison.OrdinalIgnoreCase))
         {
-            errorMessage = ex.Message;
+            inscripcion = null;
+            error = $"Error! No estás autorizado para ver esta inscripción o no existe una inscripción con id={IdInscripcion}";
         }
     }
 
