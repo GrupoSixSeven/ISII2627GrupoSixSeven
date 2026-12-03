@@ -86,7 +86,9 @@ builder.Services.AddScoped<IAppForSEIIAPIClient>(sp => new AppForSEIIAPIClient(U
 //adding an In-memory state container service (carrito del alquiler de material)
 //https://learn.microsoft.com/es-es/aspnet/core/blazor/state-management
 builder.Services.AddScoped<AlquilerMaterialStateContainer>();
-
+builder.Services.AddScoped<AlquilerMaterialStateContainer>();
+builder.Services.AddScoped<ReservaStateContainer>();
+builder.Services.AddScoped<InscripcionStateContainer>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
