@@ -79,12 +79,9 @@ string? URI2API = builder.Configuration.GetValue(typeof(string), "AppForSEIIAPIC
 builder.Services.AddScoped<AppForSEIIAPIClient>(sp =>new AppForSEIIAPIClient(URI2API, new HttpClient()));
 builder.Services.AddScoped<IAppForSEIIAPIClient>(sp => new AppForSEIIAPIClient(URI2API, new HttpClient()));
 builder.Services.AddScoped<AppForSEII.Web.InscripcionCompeticionStateContainer>();
-builder.Services.AddScoped<AppForSEIIAPIClient>(sp => new AppForSEIIAPIClient(URI2API, new HttpClient()));
-builder.Services.AddScoped<IAppForSEIIAPIClient>(sp => new AppForSEIIAPIClient(URI2API, new HttpClient()));
 
 //adding an In-memory state container service (carrito del alquiler de material)
 //https://learn.microsoft.com/es-es/aspnet/core/blazor/state-management
-builder.Services.AddScoped<AlquilerMaterialStateContainer>();
 builder.Services.AddScoped<AlquilerMaterialStateContainer>();
 builder.Services.AddScoped<ReservaStateContainer>();
 builder.Services.AddScoped<InscripcionStateContainer>();
