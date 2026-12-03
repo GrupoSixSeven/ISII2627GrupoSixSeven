@@ -1,125 +1,109 @@
 @page "/reservarpista/detailsreserva"
 @using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @inject AppForSEIIAPIClient apiservice
-@* @attribute [Authorize] *@
+@inject NavigationManager navigation
+
+@attribute [Authorize]
 
 <PageTitle>Detalle de la reserva</PageTitle>
 
 <div class="container">
-    <h3>Detalle de la reserva</h3>
+    <h3>Resumen de la reserva</h3>
 
-    @if (!string.IsNullOrEmpty(errorMessage))
+    @if (reserva == null)
     {
-        <div class="alert alert-danger" id="ErrorShown">@errorMessage</div>
-    }
-    else if (reserva == null)
-    {
-        <p>Cargando...</p>
+        <p id="ErrorMessage">@error</p>
     }
     else
     {
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Datos del cliente</h5>
-                        <dl class="row mb-0">
-                            <dt class="col-sm-4">Nombre</dt>
-                            <dd class="col-sm-8" id="NombreUsuario">@reserva.NombreUsuario</dd>
-                            <dt class="col-sm-4">Apellidos</dt>
-                            <dd class="col-sm-8" id="ApellidosUsuario">@reserva.ApellidosUsuario</dd>
-                            <dt class="col-sm-4">DNI</dt>
-                            <dd class="col-sm-8" id="Dni">@reserva.Dni</dd>
-                            <dt class="col-sm-4">Email</dt>
-                            <dd class="col-sm-8" id="Email">@reserva.Email</dd>
-                            <dt class="col-sm-4">Teléfono</dt>
-                            <dd class="col-sm-8" id="Telefono">@reserva.Telefono</dd>
-                        </dl>
-                    </div>
-                </div>
-            </div>
+        <table class="table table-borderless table-sm">
+            <tr><th>Nombre y apellidos</th><td id="NombreApellidos">@reserva.NombreUsuario @reserva.ApellidosUsuario</td></tr>
+            <tr><th>DNI</th><td id="Dni">@reserva.Dni</td></tr>
+            <tr><th>Correo</th><td id="Correo">@reserva.Email</td></tr>
+            <tr><th>Teléfono</th><td id="Telefono">@reserva.Telefono</td></tr>
+            <tr><th>Nº de reserva</th><td id="IdReserva">@reserva.IdReserva</td></tr>
+            <tr><th>Fecha de reserva</th><td id="FechaReserva">@reserva.FechaReserva.ToString("dd/MM/yyyy HH:mm")</td></tr>
+            <tr><th>Método de pago</th><td id="MetodoPago">@reserva.MetodoPago</td></tr>
+        </table>
 
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Datos de la reserva</h5>
-                        <dl class="row mb-0">
-                            <dt class="col-sm-5">Nº de reserva</dt>
-                            <dd class="col-sm-7" id="IdReserva">@reserva.IdReserva</dd>
-                            <dt class="col-sm-5">Fecha de reserva</dt>
-                            <dd class="col-sm-7" id="FechaReserva">@reserva.FechaReserva.ToString("dd/MM/yyyy")</dd>
-                            <dt class="col-sm-5">Método de pago</dt>
-                            <dd class="col-sm-7" id="MetodoPago">@reserva.MetodoPago</dd>
-                            <dt class="col-sm-5">Precio total</dt>
-                            <dd class="col-sm-7" id="PrecioTotal">@reserva.PrecioTotal.ToString("0.00") €</dd>
-                        </dl>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <h5>Pistas reservadas</h5>
-        <table class="table table-striped" id="TableOfPistasReservadas">
+        <h4>Pistas reservadas</h4>
+        <table class="table" id="PistasReservadas">
             <thead>
                 <tr>
-                    <th>Nombre</th>
-                    <th>Deporte</th>
-                    <th>Nº de personas</th>
-                    <th>Precio</th>
-                    <th>Observaciones</th>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Deporte</th>
+                    <th scope="col">Nº de personas</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col">Observaciones</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var pista in reserva.Pistas)
+                @foreach (var item in reserva.Pistas)
                 {
-                    <tr id="PistaReservada_@pista.IdPista">
-                        <td>@pista.NombrePista</td>
-                        <td>@pista.TipoDeporte</td>
-                        <td>@pista.NPersonas</td>
-                        <td>@pista.Precio.ToString("0.00") €</td>
-                        <td>@pista.Observaciones</td>
+                    <tr id="PistaReservada_@item.IdPista">
+                        <td>@item.NombrePista</td>
+                        <td>@item.TipoDeporte</td>
+                        <td>@item.NPersonas</td>
+                        <td>@item.Precio.ToString("0.00") €</td>
+                        <td>@(string.IsNullOrEmpty(item.Observaciones) ? "-" : item.Observaciones)</td>
                     </tr>
                 }
             </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="3" class="text-end">Precio total</th>
+                    <td id="TotalPrice">@reserva.PrecioTotal.ToString("0.00") €</td>
+                    <td></td>
+                </tr>
+            </tfoot>
         </table>
-    }
 
-    <div class="d-flex justify-content-end">
-        <a class="btn btn-primary" href="/reservarpista/listarpistasparareservar" id="VolverButton">Volver a reservar pistas</a>
-    </div>
+        <button class="btn btn-primary" id="Volver" @onclick="Volver">Volver a las pistas</button>
+    }
 </div>
 
 @code {
+    [Parameter]
     [SupplyParameterFromQuery]
-    public int? ReservaID { get; set; }
+    public int IdReserva { get; set; }
 
     private ReservaDetailDTO? reserva;
-    private string? errorMessage;
+    private string error = "";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        if (ReservaID == null)
+        string userName = "";
+        if (authenticationState is not null)
         {
-            errorMessage = "No se ha indicado ninguna reserva.";
-            return;
+            var authState = await authenticationState;
+            var user = authState?.User;
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
+                userName = user.Identity.Name ?? "";
         }
 
         try
         {
-            reserva = await apiservice.GetReservaAsync(ReservaID);
+            reserva = await apiservice.GetReservaAsync(IdReserva);
         }
-        catch (ApiException ex) when (ex.StatusCode == 404)
+        catch (ApiException)
         {
-            errorMessage = $"No existe ninguna reserva con id {ReservaID}.";
+            reserva = null;
         }
-        catch (ApiException ex)
+
+        if (reserva == null || !string.Equals(reserva.Email, userName, StringComparison.OrdinalIgnoreCase))
         {
-            errorMessage = $"La API ha devuelto un error ({ex.StatusCode}) al cargar la reserva.";
+            reserva = null;
+            error = $"Error! No estás autorizado para ver esta reserva o no existe una reserva con id={IdReserva}";
         }
-        catch (HttpRequestException)
-        {
-            errorMessage = "No se ha podido conectar con la API. Comprueba que está arrancada.";
-        }
+    }
+
+    private void Volver()
+    {
+        navigation.NavigateTo("/reservarpista/listarpistasparareservar");
     }
 }

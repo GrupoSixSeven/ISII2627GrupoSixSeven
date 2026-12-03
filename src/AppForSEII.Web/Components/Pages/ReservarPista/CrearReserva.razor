@@ -5,7 +5,7 @@
 @inject AppForSEIIAPIClient apiservice
 @inject ReservaStateContainer reservaState
 @inject NavigationManager navigation
-@* @attribute [Authorize] *@
+@attribute [Authorize]
 @implements IDisposable
 
 <PageTitle>Hacer reserva</PageTitle>
@@ -164,10 +164,35 @@
         {
             var authState = await authenticationState;
             var user = authState?.User;
-            if (user?.Identity is not null && user.Identity.IsAuthenticated && string.IsNullOrEmpty(reserva.Email))
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
             {
-                reserva.Email = user.Identity.Name;
+                if (string.IsNullOrEmpty(reserva.Email))
+                {
+                    reserva.Email = user.Identity.Name ?? "";
+                }
+                await CargarDatosDelPerfil(user.Identity.Name);
             }
+        }
+    }
+
+    private async Task CargarDatosDelPerfil(string? userName)
+    {
+        if (string.IsNullOrEmpty(userName)) return;
+
+        try
+        {
+            var usuarios = await apiservice.IndexAsync();
+            var perfil = usuarios?.FirstOrDefault(u => u.UserName == userName || u.Email == userName);
+            if (perfil != null)
+            {
+                if (string.IsNullOrEmpty(reserva.NombreUsuario)) reserva.NombreUsuario = perfil.Name;
+                if (string.IsNullOrEmpty(reserva.ApellidosUsuario)) reserva.ApellidosUsuario = perfil.Surname;
+                if (string.IsNullOrEmpty(reserva.Telefono)) reserva.Telefono = perfil.PhoneNumber;
+                if (string.IsNullOrEmpty(reserva.Email)) reserva.Email = perfil.Email;
+            }
+        }
+        catch (Exception)
+        {
         }
     }
 
@@ -211,7 +236,7 @@
         {
             var reservaCreada = await apiservice.CreateReservaAsync(reserva);
             reservaState.ReservaProcessed();
-            navigation.NavigateTo($"/reservarpista/detailsreserva?ReservaID={reservaCreada.IdReserva}");
+            navigation.NavigateTo($"/reservarpista/detailsreserva?IdReserva={reservaCreada.IdReserva}");
         }
         catch (ApiException<ValidationProblemDetails> ex)
         {
