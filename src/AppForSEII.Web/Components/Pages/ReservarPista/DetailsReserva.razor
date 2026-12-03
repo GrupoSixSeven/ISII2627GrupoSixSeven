@@ -1,0 +1,125 @@
+@page "/reservarpista/detailsreserva"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject AppForSEIIAPIClient apiservice
+@* @attribute [Authorize] *@
+
+<PageTitle>Detalle de la reserva</PageTitle>
+
+<div class="container">
+    <h3>Detalle de la reserva</h3>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger" id="ErrorShown">@errorMessage</div>
+    }
+    else if (reserva == null)
+    {
+        <p>Cargando...</p>
+    }
+    else
+    {
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Datos del cliente</h5>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Nombre</dt>
+                            <dd class="col-sm-8" id="NombreUsuario">@reserva.NombreUsuario</dd>
+                            <dt class="col-sm-4">Apellidos</dt>
+                            <dd class="col-sm-8" id="ApellidosUsuario">@reserva.ApellidosUsuario</dd>
+                            <dt class="col-sm-4">DNI</dt>
+                            <dd class="col-sm-8" id="Dni">@reserva.Dni</dd>
+                            <dt class="col-sm-4">Email</dt>
+                            <dd class="col-sm-8" id="Email">@reserva.Email</dd>
+                            <dt class="col-sm-4">Teléfono</dt>
+                            <dd class="col-sm-8" id="Telefono">@reserva.Telefono</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Datos de la reserva</h5>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-5">Nº de reserva</dt>
+                            <dd class="col-sm-7" id="IdReserva">@reserva.IdReserva</dd>
+                            <dt class="col-sm-5">Fecha de reserva</dt>
+                            <dd class="col-sm-7" id="FechaReserva">@reserva.FechaReserva.ToString("dd/MM/yyyy")</dd>
+                            <dt class="col-sm-5">Método de pago</dt>
+                            <dd class="col-sm-7" id="MetodoPago">@reserva.MetodoPago</dd>
+                            <dt class="col-sm-5">Precio total</dt>
+                            <dd class="col-sm-7" id="PrecioTotal">@reserva.PrecioTotal.ToString("0.00") €</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h5>Pistas reservadas</h5>
+        <table class="table table-striped" id="TableOfPistasReservadas">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Deporte</th>
+                    <th>Nº de personas</th>
+                    <th>Precio</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pista in reserva.Pistas)
+                {
+                    <tr id="PistaReservada_@pista.IdPista">
+                        <td>@pista.NombrePista</td>
+                        <td>@pista.TipoDeporte</td>
+                        <td>@pista.NPersonas</td>
+                        <td>@pista.Precio.ToString("0.00") €</td>
+                        <td>@pista.Observaciones</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="d-flex justify-content-end">
+        <a class="btn btn-primary" href="/reservarpista/listarpistasparareservar" id="VolverButton">Volver a reservar pistas</a>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    public int? ReservaID { get; set; }
+
+    private ReservaDetailDTO? reserva;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (ReservaID == null)
+        {
+            errorMessage = "No se ha indicado ninguna reserva.";
+            return;
+        }
+
+        try
+        {
+            reserva = await apiservice.GetReservaAsync(ReservaID);
+        }
+        catch (ApiException ex) when (ex.StatusCode == 404)
+        {
+            errorMessage = $"No existe ninguna reserva con id {ReservaID}.";
+        }
+        catch (ApiException ex)
+        {
+            errorMessage = $"La API ha devuelto un error ({ex.StatusCode}) al cargar la reserva.";
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "No se ha podido conectar con la API. Comprueba que está arrancada.";
+        }
+    }
+}
