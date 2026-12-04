@@ -1,0 +1,290 @@
+@page "/alquileres/createalquiler"
+@inject NavigationManager navigation
+@using AppForSEII.Web.Components.Shared
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject IAppForSEIIAPIClient apiclient
+@inject ILogger<CreateAlquiler> logger
+@inject AlquilerMaterialStateContainer alquilerState
+
+@* Precondición: el usuario debe estar conectado *@
+@attribute [Authorize]
+
+<h3>Realizar alquiler de material</h3>
+
+@* alquiler es el objeto que se edita con el formulario (está en el StateContainer,
+   así no se pierden los datos si el usuario vuelve a seleccionar materiales - FA6) *@
+<EditForm Model="alquiler" OnValidSubmit="OpenDialog">
+    <div class="row">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="row alert alert-danger" />
+    </div>
+    @* FA5: mensajes de error (también los que devuelve la API) *@
+    <div class="row alert alert-danger" role="alert" hidden="@hideErrors">
+        <p id="ErrorsShown">Errores: @messageError</p>
+    </div>
+
+    @* Paso 5: datos recuperados del perfil del usuario *@
+    <div class="row g-3">
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="alquiler.NombreUsuario" class="form-control" id="Nombre" />
+                <label for="Nombre">Nombre</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="alquiler.ApellidosUsuario" class="form-control" id="Apellidos" />
+                <label for="Apellidos">Apellidos</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="alquiler.Dni" class="form-control" id="Dni" maxlength="9" />
+                <label for="Dni">DNI</label>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="alquiler.Email" class="form-control" id="Email" />
+                <label for="Email">Email</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="alquiler.Telefono" class="form-control" id="Telefono" />
+                <label for="Telefono">Teléfono de contacto</label>
+            </div>
+        </div>
+    </div>
+
+    @* Paso 5: fecha del alquiler y método de pago (obligatorios) *@
+    <div class="row g-2">
+        <div class="col-md">
+            <div class="form-floating">
+                @* FA2: al cambiar la fecha se comprueba si es anterior a hoy *@
+                <InputDate @bind-Value="alquiler.FechaAlquiler" @bind-Value:after="ComprobarFecha"
+                           class="form-control" id="FechaAlquiler" />
+                <label for="FechaAlquiler">Fecha del alquiler</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating">
+                @*desplegable para seleccionar el método de pago*@
+                <InputSelect class="form-select" @bind-Value="@alquiler.MetodoPago" id="MetodoPago">
+                    <option value="@MetodoPago.Bizum">Bizum</option>
+                    <option value="@MetodoPago.Efectivo">Efectivo</option>
+                    <option value="@MetodoPago.Tarjeta">Tarjeta de crédito/débito</option>
+                    <option value="@MetodoPago.Transferencia">Transferencia</option>
+                    <option value="@MetodoPago.Metalico">Metálico</option>
+                </InputSelect>
+                <label for="MetodoPago">Método de pago</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating">
+                @* Paso 6: "Finalizar alquiler". Deshabilitado si no hay materiales en el carrito *@
+                <button class="btn btn-primary" type="submit" id="Submit" disabled="@alquilerButtonDisabled">
+                    Finalizar alquiler
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mt-4">Materiales seleccionados</h4>
+    <p>
+        <b>Precio total:</b> <span id="PrecioTotal">@alquiler.PrecioTotal.ToString("0.00") €</span>
+        @* FA6: volver al paso 2 sin perder la información introducida *@
+        <button class="btn btn-outline-primary" type="button" @onclick="ModifyMateriales" id="ModifyMateriales">
+            Modificar materiales
+        </button>
+    </p>
+
+    <div class="mh-100 table-responsive">
+        <table class="table table-condensed table-hover" id="TableOfAlquilerItems">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Tipo de material</th>
+                    <th>Tipo de deporte</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Descripción</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in alquiler.Materiales) {
+                    <tr id="MaterialData_@item.IdMaterial">
+                        <td>@item.NombreMaterial</td>
+                        <td>@item.TipoMaterial</td>
+                        <td>@item.TipoDeporte</td>
+                        @* Paso 5: cantidad de materiales que necesita (obligatoria) *@
+                        <td style="width: 110px;">
+                            <InputNumber @bind-Value="item.Cantidad" @bind-Value:after="() => ActualizarCantidad(item)"
+                                         class="form-control" id="@($"cantidad_{item.IdMaterial}")" min="1" />
+                        </td>
+                        @* precio que corresponde a la cantidad pedida *@
+                        <td>@((item.Precio * item.Cantidad).ToString("0.00")) €</td>
+                        @* Paso 5: descripción opcional de lo que va a hacer con el material *@
+                        <td><InputText @bind-Value="item.Descripcion" class="form-control" id="@($"descripcion_{item.IdMaterial}")" /></td>
+                        @* FA4: borrar artículos del carrito, el precio se actualiza *@
+                        <td>
+                            <button class="btn btn-outline-danger" type="button" id="@($"removeMaterial_{item.IdMaterial}")"
+                                    @onclick="() => alquilerState.RemoveMaterialFromAlquiler(item)">
+                                Quitar
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</EditForm>
+
+@*ventana emergente para preguntar al usuario si quiere realizar el alquiler*@
+@if (DialogIsOpen)
+{
+    <Dialog Caption="Alquilar material"
+            Message="¿Quieres realizar el alquiler de los materiales seleccionados?"
+            OnClose="@OnDialogClose"
+            Type=Dialog.Category.SaveNot>
+    </Dialog>
+}
+
+@* FA2: ventana emergente si la fecha es anterior a la actual *@
+@if (FechaDialogIsOpen)
+{
+    <Dialog Caption="Fecha no válida"
+            Message="La fecha del alquiler no puede ser anterior a la fecha actual."
+            OnClose="@OnFechaDialogClose"
+            Type=Dialog.Category.Okay>
+    </Dialog>
+}
+
+@code {
+    private string messageError = "";
+    private bool hideErrors { get { return messageError.Length == 0; } }
+    //el botón de alquilar estará deshabilitado si no hay materiales en el carrito (FA3)
+    private bool alquilerButtonDisabled { get { return (alquiler.Materiales == null || alquiler.Materiales.Count == 0); } }
+    private bool DialogIsOpen;
+    private bool FechaDialogIsOpen;
+
+    private AlquilerForCreateDTO alquiler => alquilerState.Alquiler;
+
+    private void ModifyMateriales() {
+        navigation.NavigateTo("/alquileres/listmaterialesforalquilar");
+    }
+
+    //recalcula el precio cuando cambia la cantidad (si es 0 o menos, se quita del carrito)
+    private void ActualizarCantidad(AlquilerItemDTO item) {
+        alquilerState.UpdateCantidad(item, item.Cantidad);
+    }
+
+    //FA2
+    private void ComprobarFecha() {
+        if (alquiler.FechaAlquiler.Date < DateTime.Today)
+            FechaDialogIsOpen = true;
+    }
+
+    private void OnFechaDialogClose(bool isOk) {
+        FechaDialogIsOpen = false;
+    }
+
+    private void OpenDialog()
+    {
+        messageError = "";
+
+        //FA2: si la fecha es anterior a hoy, ventana emergente y no se continúa
+        if (alquiler.FechaAlquiler.Date < DateTime.Today) {
+            FechaDialogIsOpen = true;
+            return;
+        }
+
+        //FA5: el DTO permite nombre y apellidos vacíos, así que se comprueban aquí
+        if (string.IsNullOrWhiteSpace(alquiler.NombreUsuario))
+            messageError += "(*) El nombre es obligatorio. ";
+        if (string.IsNullOrWhiteSpace(alquiler.ApellidosUsuario))
+            messageError += "(*) Los apellidos son obligatorios. ";
+        if (alquiler.Materiales.Any(m => m.Cantidad < 1))
+            messageError += "(*) La cantidad de cada material debe ser al menos 1. ";
+
+        if (messageError.Length > 0)
+            return;
+
+        DialogIsOpen = true;
+    }
+
+    private async Task OnDialogClose(bool isOk) {
+
+        DialogIsOpen = false;
+        if (isOk) {
+            //se procesan los datos introducidos por el usuario si son válidos
+            if (alquiler.Materiales.Count > 0) {
+                try {
+                    alquiler.PrecioTotal = alquiler.Materiales.Sum(m => m.Precio * m.Cantidad);
+                    var alquilado = await apiclient.CreateAlquilerAsync(alquiler);
+                    alquilerState.AlquilerProcessed();
+                    //Paso 7: se muestra el alquiler realizado
+                    navigation.NavigateTo($"/alquileres/detailalquiler?IdAlquiler={alquilado.IdAlquiler}");
+                }
+                catch (ApiException<ValidationProblemDetails> apiexceptionvalidation) {
+
+                    if (apiexceptionvalidation.Result.Errors.Values != null) {
+                        messageError = "";
+                        foreach (var errors in apiexceptionvalidation.Result.Errors.Values)
+                            messageError = string.Join("(*) ", messageError, string.Join(" (*) ", errors));
+                    }
+                }
+                catch (ApiException apiexception) {
+                    //se informa al usuario de que hubo otro error al procesar la petición
+                    logger.LogError(apiexception, "Error al crear el alquiler");
+                    messageError = "Error al procesar tu petición, inténtalo de nuevo más tarde.";
+                }
+            }
+        }
+    }
+
+    protected override async Task OnInitializedAsync() {
+
+        //fecha por defecto: mañana (si todavía no se ha elegido ninguna)
+        if (alquiler.FechaAlquiler == default)
+            alquiler.FechaAlquiler = new DateTimeOffset(DateTime.Today.AddDays(1));
+
+        if (authenticationState is not null) {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if (user is not null) {
+                if (user.Identity is not null && user.Identity.IsAuthenticated) {
+                    //Paso 5: datos recuperados del perfil del usuario
+                    if (string.IsNullOrEmpty(alquiler.Email))
+                        alquiler.Email = user.Identity.Name;
+
+                    var userId = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                    if (userId is not null && string.IsNullOrEmpty(alquiler.NombreUsuario)) {
+                        try {
+                            var perfil = await apiclient.DetailsAsync(userId);
+                            alquiler.NombreUsuario = perfil.Name;
+                            alquiler.ApellidosUsuario = perfil.Surname;
+                            alquiler.Telefono = perfil.PhoneNumber;
+                        }
+                        catch (ApiException) {
+                            //si no se puede leer el perfil, el usuario introduce los datos
+                        }
+                    }
+                }
+            }
+            alquiler.NombreUsuario = alquiler.NombreUsuario == null ? "" : alquiler.NombreUsuario;
+            alquiler.ApellidosUsuario = alquiler.ApellidosUsuario == null ? "" : alquiler.ApellidosUsuario;
+            alquiler.Dni = alquiler.Dni == null ? "" : alquiler.Dni;
+            alquiler.Telefono = alquiler.Telefono == null ? "" : alquiler.Telefono;
+            alquiler.Email = alquiler.Email == null ? "" : alquiler.Email;
+        }
+    }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+}
