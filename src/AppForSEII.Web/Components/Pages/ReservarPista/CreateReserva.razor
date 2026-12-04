@@ -200,6 +200,11 @@
                             messageError = string.Join("(*) ", messageError, string.Join(" (*) ", errors));
                     }
                 }
+                catch (ApiException<string> apiexceptionconflict) {
+                    //error al guardar la reserva en la base de datos (409)
+                    logger.LogError(apiexceptionconflict, "Error al guardar la reserva");
+                    messageError = "Error! Se produjo un error al guardar su reserva, inténtelo de nuevo más tarde.";
+                }
                 catch (ApiException apiexception) {
                     //se informa al usuario de que hubo otro error al procesar la petición
                     logger.LogError(apiexception, "Error al crear la reserva");

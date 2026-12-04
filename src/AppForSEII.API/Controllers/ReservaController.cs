@@ -152,11 +152,27 @@ namespace AppForSEII.API.Controllers
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
 
+            // IdReserva forma parte de la clave de PistaReservada, así que primero se guarda la
+            // reserva para obtener su Id y después se guardan sus pistas con ese Id
+            var pistasReservadas = reserva.PistasReservadas.ToList();
+            reserva.PistasReservadas.Clear();
+
             _context.Add(reserva);
 
             try
             {
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+
                 await _context.SaveChangesAsync();
+
+                foreach (var pistaReservada in pistasReservadas)
+                {
+                    pistaReservada.IdReserva = reserva.Id;
+                    reserva.PistasReservadas.Add(pistaReservada);
+                }
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
             }
             catch (Exception ex)
             {
