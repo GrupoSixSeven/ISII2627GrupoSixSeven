@@ -46,6 +46,16 @@ namespace AppForSEII.Web
             ComputeTotalPrice();
         }
 
+        public void ReservaProcessed()
+        {
+            Reserva = new ReservaForCreateDTO()
+            {
+                Pistas = new List<ReservaItemDTO>(),
+                FechaReserva = DateTime.Today
+            };
+            NotifyStateChanged();
+        }
+
         private void ComputeTotalPrice()
         {
             Reserva.PrecioTotal = Reserva.Pistas.Sum(p => p.Precio);

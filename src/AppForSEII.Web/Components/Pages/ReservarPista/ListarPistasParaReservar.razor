@@ -4,7 +4,7 @@
 @inject AppForSEIIAPIClient apiservice
 @inject ReservaStateContainer reservaState
 @inject NavigationManager navigation
-@* @attribute [Authorize] *@
+@attribute [Authorize]
 @implements IDisposable
 
 <PageTitle>Reservar pistas</PageTitle>
@@ -46,6 +46,7 @@
                             <th>Aforo</th>
                             <th>Deporte</th>
                             <th>Precio / día</th>
+                            <th>Disponibles</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -57,12 +58,23 @@
                                 <td>@pista.NPersonas</td>
                                 <td>@pista.NombreTipoDeporte</td>
                                 <td>@pista.Precio.ToString("0.00") €</td>
+                                <td>@(pista.Stock > 0 ? pista.Stock : 0)</td>
                                 <td>
-                                    <button class="btn btn-sm btn-primary" @onclick="@(() => AddPista(pista))"
-                                            id="pistaToReserve_@pista.NombrePista"
-                                            disabled="@(pista.Stock <= 0 || reserva.Pistas.Any(p => p.IdPista == pista.IdPista))">
-                                        Añadir
-                                    </button>
+                                    @if (reserva.Pistas.Any(p => p.IdPista == pista.IdPista))
+                                    {
+                                        <button class="btn btn-sm btn-secondary" disabled id="pistaToReserve_@pista.NombrePista">Añadida</button>
+                                    }
+                                    else if (pista.Stock <= 0)
+                                    {
+                                        <button class="btn btn-sm btn-outline-secondary" disabled id="pistaToReserve_@pista.NombrePista">No disponible</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-outline-primary" @onclick="@(() => AddPista(pista))"
+                                                id="pistaToReserve_@pista.NombrePista">
+                                            Añadir
+                                        </button>
+                                    }
                                 </td>
                             </tr>
                         }
@@ -166,7 +178,7 @@
 
     private void HacerReserva()
     {
-        navigation.NavigateTo("/reservarpista/crearreserva");
+        navigation.NavigateTo("/reservarpista/createreserva");
     }
 
     public void Dispose()
