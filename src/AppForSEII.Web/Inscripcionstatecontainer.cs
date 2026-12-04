@@ -48,5 +48,14 @@ namespace AppForSEII.Web
             Inscripcion.ClasesInscritas.Clear();
             Inscripcion.PrecioTotal = 0;
         }
+
+        // Cuando ya se ha hecho la inscripción, se empieza una nueva vacía
+        public void InscripcionProcessed()
+        {
+            Inscripcion = new InscripcionClaseForCreateDTO()
+            {
+                ClasesInscritas = new List<InscripcionItemDTO>()
+            };
+        }
     }
 }

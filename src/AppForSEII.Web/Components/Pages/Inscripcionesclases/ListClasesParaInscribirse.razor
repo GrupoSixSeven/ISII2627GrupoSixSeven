@@ -1,9 +1,13 @@
 @page "/inscripcionclases/listclasesparainscribirse"
 @rendermode InteractiveServer
 @using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
 @inject IAppForSEIIAPIClient apiservice
 @inject InscripcionStateContainer inscripcionState
 @inject NavigationManager navigation
+
+@* Precondición: el usuario debe estar conectado como Cliente *@
+@attribute [Authorize]
 
 <PageTitle>Inscribirse a clases</PageTitle>
 
@@ -143,7 +147,7 @@
     }
 
     // Llama a GetClasesDeportivas de la API con los filtros elegidos
-      private async Task SearchClases()
+    private async Task SearchClases()
     {
         errorMessage = null;
         try
@@ -170,7 +174,7 @@
         inscripcionState.RemoveClaseFromInscripcion(item);
     }
 
-    // Va a la página del formulario de inscripción (la siguiente que hay que hacer)
+    // Va a la página del formulario de inscripción
     private void Inscribirse()
     {
         navigation.NavigateTo("/inscripcionclases/createinscripcion");
