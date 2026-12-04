@@ -42,10 +42,11 @@
 @code {
 
     //this parameter will be used to show a title in the modal dialog
-    [Parameter] public string Caption { get; set; }
+    [Parameter, EditorRequired] public required string Caption { get; set; }
 
     //This parameter will be used to inform user about a message
-    [Parameter] public string Message { get; set; }
+    [Parameter, EditorRequired] public required string Message { get; set; }
+
     [Parameter] public EventCallback<bool> OnClose { get; set; }
 
     //this parameter will help to control which type of buttons will be shown
@@ -56,7 +57,7 @@
         return OnClose.InvokeAsync(false);
     }
 
-    //it will return false in case user confirms the operation
+    //it will return true in case user confirms the operation
     private Task Ok() {
         return OnClose.InvokeAsync(true);
     }
