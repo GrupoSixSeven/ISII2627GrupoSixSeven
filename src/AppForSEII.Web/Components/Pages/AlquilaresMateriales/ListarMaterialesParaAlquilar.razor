@@ -9,8 +9,8 @@
 @* @rendermode InteractiveServer *@
 @using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
-@* Precondición: el usuario debe estar conectado como Cliente *@
-@*attribute [Authorize]*@
+
+@attribute [Authorize]
 @inject IAppForSEIIAPIClient apiservice
 @inject AlquilerMaterialStateContainer alquilerState
 @inject NavigationManager navigation

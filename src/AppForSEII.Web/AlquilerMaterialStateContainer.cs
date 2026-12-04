@@ -3,8 +3,7 @@ using AppForSEII.Web.API;
 
 namespace AppForSEII.Web
 {
-    // HTTP no guarda estado: este servicio mantiene en memoria el carrito
-    // del alquiler entre páginas (select -> create -> detail).
+
     public class AlquilerMaterialStateContainer
     {
         public AlquilerForCreateDTO Alquiler { get; private set; } = new AlquilerForCreateDTO()
@@ -12,10 +11,13 @@ namespace AppForSEII.Web
             Materiales = new List<AlquilerItemDTO>()
         };
 
+
+        public string DatosPago { get; set; } = "";
+
         public event Action? OnChange;
         private void NotifyStateChanged() => OnChange?.Invoke();
 
-        // Paso 3 del flujo básico: añadir material al carrito y actualizar precio
+
         public void AddMaterialToAlquiler(MaterialParaAlquilarDTO material, int cantidad = 1)
         {
             if (cantidad <= 0) return;
@@ -51,7 +53,6 @@ namespace AppForSEII.Web
             ComputePrecioTotal();
         }
 
-        // Flujo alternativo 4: borrar materiales del carrito y actualizar precio
         public void RemoveMaterialFromAlquiler(AlquilerItemDTO item)
         {
             Alquiler.Materiales.Remove(item);
@@ -64,20 +65,21 @@ namespace AppForSEII.Web
             ComputePrecioTotal();
         }
 
-        // Precio = precio unitario x cantidad (en este caso de uso NO va por días)
+
         private void ComputePrecioTotal()
         {
             Alquiler.PrecioTotal = Alquiler.Materiales.Sum(m => m.Precio * m.Cantidad);
             NotifyStateChanged();
         }
 
-        // Se llama desde CreateAlquiler después de que la API guarde el alquiler
+
         public void AlquilerProcessed()
         {
             Alquiler = new AlquilerForCreateDTO()
             {
                 Materiales = new List<AlquilerItemDTO>()
             };
+            DatosPago = "";
             NotifyStateChanged();
         }
     }
