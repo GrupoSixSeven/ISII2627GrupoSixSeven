@@ -130,6 +130,10 @@ namespace AppForSEII.UIT.Shared
                     // Si el elemento aún no se ha creado en el DOM, devolvemos null para que siga intentando
                     return null; 
                 }
+                catch (StaleElementReferenceException)
+                {
+                    return null; // DOM changed while checking, retry
+                }
             });
 
         }
@@ -149,6 +153,10 @@ namespace AppForSEII.UIT.Shared
                 {
                     // Si el elemento aún no se ha creado en el DOM, devolvemos null para que siga intentando
                     return null; 
+                }
+                catch (StaleElementReferenceException)
+                {
+                    return null; // DOM changed while checking, retry
                 }
             });
 
@@ -171,6 +179,10 @@ namespace AppForSEII.UIT.Shared
                 {
                     // Si el elemento aún no se ha creado en el DOM, devolvemos null para que siga intentando
                     return null; 
+                }
+                catch (StaleElementReferenceException)
+                {
+                    return null; // DOM changed while checking, retry
                 }
             });
  
