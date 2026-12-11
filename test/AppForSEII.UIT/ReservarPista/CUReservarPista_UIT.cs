@@ -57,8 +57,8 @@ namespace AppForSEII.UIT.ReservarPista {
             //Wait for the page to finish changing,
             var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             wait.Until(d => d.FindElements(By.CssSelector(".loading, .spinner")).Count == 0);
-            listpistas.WaitForBeingClickable(By.Id("CreateReserva"));
-            _driver.FindElement(By.Id("CreateReserva")).Click();
+            //we click the option of the menu and wait till the table is shown
+            listpistas.NavigateFromMenu(By.Id("CreateReserva"), By.Id("TableOfPistas"));
         }
 
 

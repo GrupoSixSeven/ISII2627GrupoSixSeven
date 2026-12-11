@@ -50,33 +50,14 @@ namespace AppForSEII.UIT.AlquilarMaterial {
             Perform_login(userEmail, userPassword);
         }
 
-                private void InitialStepsForAlquilarMaterial_UIT() {
+        private void InitialStepsForAlquilarMaterial_UIT() {
             Precondition_perform_login();
             // spinner/loader gone
             //Wait for the page to finish changing,
             var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             wait.Until(d => d.FindElements(By.CssSelector(".loading, .spinner")).Count == 0);
-            listmateriales.WaitForBeingClickable(By.Id("AlquilarMaterial"));
-            //the menu is rendered again when the page becomes interactive,
-            //so we retry the click until the page of materiales is really shown
-            wait.Until(d => {
-                try {
-                    if (d.FindElements(By.Id("TableOfMateriales")).Count > 0)
-                        return true; // we are already in the page of materiales
-                    d.FindElement(By.Id("AlquilarMaterial")).Click();
-                    System.Threading.Thread.Sleep(1000); //time for the navigation
-                    return d.FindElements(By.Id("TableOfMateriales")).Count > 0;
-                }
-                catch (NoSuchElementException) {
-                    return false; // menu not rendered yet, retry
-                }
-                catch (StaleElementReferenceException) {
-                    return false; // DOM changed while clicking, retry
-                }
-                catch (UnknownErrorException) {
-                    return false; // "Node with given id does not belong to the document": DOM changed, retry
-                }
-            });
+            //we click the option of the menu and wait till the table is shown
+            listmateriales.NavigateFromMenu(By.Id("AlquilarMaterial"), By.Id("TableOfMateriales"));
         }
 
 
