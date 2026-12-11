@@ -345,7 +345,7 @@ namespace AppForSEII.API.Data {
                     new ClaseDeportiva 
                         {
                         Descripcion = "Entrenamiento de técnica y posesión",
-                        FechaHora = DateTime.Today.AddDays(1).AddHours(18), 
+                        FechaHora = new DateTime(2027, 2, 15, 18, 0, 0), 
                         Lugar = "Pista 1",
                         Monitor = "Elena Navarro Martínez", 
                         Nivel = "Intermedio",
@@ -358,7 +358,7 @@ namespace AppForSEII.API.Data {
                     new ClaseDeportiva 
                         {
                             Descripcion = "Iniciación al baloncesto",
-                            FechaHora = DateTime.Today.AddDays(2).AddHours(19),
+                            FechaHora = new DateTime(2027, 2, 16, 19, 0, 0),
                             Lugar = "Pista 2",
                             Monitor = "Peter Jackson",
                             Nivel = "Iniciación",
@@ -371,7 +371,7 @@ namespace AppForSEII.API.Data {
                     new ClaseDeportiva 
                         {
                             Descripcion = "Perfeccionamiento de saque y volea",
-                            FechaHora = DateTime.Today.AddDays(3).AddHours(17).AddMinutes(30),
+                            FechaHora = new DateTime(2027, 2, 17, 17, 30, 0),
                             Lugar = "Pista 2",
                             Monitor = "Elena Navarro Martínez",
                             Nivel = "Avanzado",

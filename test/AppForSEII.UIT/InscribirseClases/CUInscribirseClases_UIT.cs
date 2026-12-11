@@ -105,9 +105,9 @@ namespace AppForSEII.UIT.InscribirseClases {
                 //filtering by monitor
                 new object[] { new string[] { claseDescripcion2, claseTipoDeporte2, claseMonitor2 },
                                "", "Peter", (DateTime?)null },
-                //filtering by fecha (the first class of SeedData is created for the day after the database is created)
+                //filtering by fecha (the first class of SeedData is on 15/02/2027)
                 new object[] { new string[] { claseDescripcion1, claseTipoDeporte1, claseMonitor1 },
-                               "", "", DateTime.Today.AddDays(1) },
+                               "", "", new DateTime(2027, 2, 15) },
             };
 
             return allTests;
