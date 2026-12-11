@@ -65,7 +65,8 @@ namespace AppForSEII.UIT.AlquilarMaterial {
 
         public void FillInFechaAlquiler(DateTime fechaAlquiler) {
             WaitForFormLoaded();
-            FindFechaAlquiler().SendKeys(fechaAlquiler.ToString("dd/MM/yyyy"));
+            //Tab: we leave the field so that the change event is fired and the date is checked
+            FindFechaAlquiler().SendKeys(fechaAlquiler.ToString("dd/MM/yyyy") + Keys.Tab);
         }
 
         public void FillInDescripcion(string descripcion, int materialId) {

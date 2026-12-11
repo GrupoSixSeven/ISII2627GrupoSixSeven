@@ -50,7 +50,7 @@ namespace AppForSEII.UIT.AlquilarMaterial {
             Perform_login(userEmail, userPassword);
         }
 
-        private void InitialStepsForAlquilarMaterial_UIT() {
+                private void InitialStepsForAlquilarMaterial_UIT() {
             Precondition_perform_login();
             // spinner/loader gone
             //Wait for the page to finish changing,
@@ -58,11 +58,17 @@ namespace AppForSEII.UIT.AlquilarMaterial {
             wait.Until(d => d.FindElements(By.CssSelector(".loading, .spinner")).Count == 0);
             listmateriales.WaitForBeingClickable(By.Id("AlquilarMaterial"));
             //the menu is rendered again when the page becomes interactive,
-            //so we retry the click if the element has been replaced (stale)
+            //so we retry the click until the page of materiales is really shown
             wait.Until(d => {
                 try {
+                    if (d.FindElements(By.Id("TableOfMateriales")).Count > 0)
+                        return true; // we are already in the page of materiales
                     d.FindElement(By.Id("AlquilarMaterial")).Click();
-                    return true;
+                    System.Threading.Thread.Sleep(1000); //time for the navigation
+                    return d.FindElements(By.Id("TableOfMateriales")).Count > 0;
+                }
+                catch (NoSuchElementException) {
+                    return false; // menu not rendered yet, retry
                 }
                 catch (StaleElementReferenceException) {
                     return false; // DOM changed while clicking, retry

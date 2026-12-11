@@ -66,6 +66,9 @@ namespace AppForSEII.UIT.AlquilarMaterial {
         public void ModifyCarrito(int materialId) {
             WaitForBeingClickable(By.Id($"removeMaterial_{materialId}"));
             _driver.FindElement(By.Id($"removeMaterial_{materialId}")).Click();
+            //wait until the material has been removed from the carrito
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
+            wait.Until(d => d.FindElements(By.Id($"removeMaterial_{materialId}")).Count == 0);
         }
 
         public bool CheckListOfMateriales(List<string[]> expectedMateriales) {
