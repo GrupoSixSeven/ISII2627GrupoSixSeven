@@ -1,0 +1,96 @@
+﻿
+
+Casos de Prueba - Inscribirse a competición
+
+Versión 1.1
+   
+
+
+   
+Histórico de revisiones
+FechaVersiónDescripciónAutor10/dic/261.0Casos de prueba del caso de uso "Inscribirse a competición" (flujo básico y flujos alternativos)Alejandro González Sánchez, José Manuel Bermúdez Valiente, Pablo Tárraga Martínez y Álvaro Gómez Fernández11/dic/261.1Revisión con las pruebas automatizadas de la rama developmentAlejandro González Sánchez, José Manuel Bermúdez Valiente, Pablo Tárraga Martínez y Álvaro Gómez Fernández
+
+Índice
+ TOC \o "1-3" 1. Elementos de prueba 1		
+ TOC \o "1-3" 2. Especificaciones de entrada/salida 1		
+ TOC \o "1-3" 3. Necesidades ambientales 4		
+3.1 Hardware 4		
+3.2 Software 4		
+3.3 Otros 4		
+ TOC \o "1-3" 4. Requisitos procedurales especiales 4		
+5. Dependencias entre Casos de Prueba 5		
+
+Casos de Pruebas
+1. Elementos de prueba
+Versión 1.0 del caso de uso Inscribirse a competición (documento "Casos de uso B2 - Pabellón Deportivo"), implementado en el proyecto AppForSEII.Web mediante las páginas Blazor:
+•  ListCompeticionesParaInscribirse.razor (/competiciones/listcompeticionesparainscribirse): pasos 1-4, FA0, FA1 y FA3.
+•  CreateInscripcionCompeticion.razor (/competiciones/createinscripcioncompeticion): pasos 5-6, FA2, FA4 y FA5.
+•  DetailsInscripcionCompeticion.razor (/competiciones/detailinscripcioncompeticion?IdInscripcion=X): paso 7.
+Los casos de prueba se automatizan con Selenium en el proyecto AppForSEII.UIT, carpeta InscribirseCompeticion, clase CUInscribirseCompeticion_UIT.
+2. Especificaciones de entrada/salida
+ID EscenarioFlujosEsc-1 - Inscripción realizada correctamenteFBEsc-2 - No hay competiciones con plazas disponiblesFB + FA0Esc-3 - Filtrar competicionesFB + FA1Esc-4 - Desapuntarse de competiciones del carritoFB + FA2Esc-5 - Inscripción no disponible (carrito vacío)FB + FA3Esc-6 - Error al rellenar el formularioFB + FA4Esc-7 - Modificar las competiciones seleccionadasFB + FA5
+En los casos de prueba se usa la variable Lista de Competiciones Disponibles, que describe las competiciones con plazas libres que muestra el sistema (Nombre, Tipo de deporte, Fecha, Lugar, Precio) ordenadas por fecha:
+•  "Liga Local de Futbol Sala", "Fútbol", 15/11/2026, "Pabellon Municipal", 15,00 € (IdCompeticion = 1)
+•  "Torneo 3x3 de Baloncesto", "Baloncesto", 22/11/2026, "Pista Exterior Norte", 10,10 € (IdCompeticion = 2)
+•  "Open de Tenis de Otono", "Tenis", 05/12/2026, "Pistas de Tenis", 20,50 € (IdCompeticion = 3)
+La competición "Torneo Benefico de Futbol 7" no se muestra porque no tiene plazas libres.
+Y la variable Datos del perfil, con los datos que el sistema recupera del usuario conectado (elena@uclm.es):
+•  Nombre "Elena", Apellidos "Navarro Martínez", Email "elena@uclm.es", Teléfono "600123456". El DNI lo introduce el usuario: "12345678Z".
+IDEscenario / condiciónCompeticiones mostradasLugarTipo de deporteCompeticiones seleccionadasDatos del formulario (Nombre, Apellidos, DNI, Método de pago, Datos del pago, Problemas físicos)Resultado esperadoCU1_1Esc-1 / BizumLista de Competiciones Disponibles"Liga Local de Futbol Sala"Datos del perfil, "12345678Z", "Bizum", "600123456", "Lesión de rodilla en recuperación"Detalle de la inscripción:
+Elena / Navarro Martínez / 12345678Z / elena@uclm.es / 600123456
+Fecha de inscripción: Hoy
+Método de pago: Bizum
+Precio total: 15,00 €
+Competiciones inscritas:
+"Liga Local de Futbol Sala", "Fútbol", 15/11/2026, 15,00 €, "Lesión de rodilla en recuperación"CU1_2Esc-1 / Tarjeta de crédito/débitoLista de Competiciones Disponibles"Liga Local de Futbol Sala"Datos del perfil, "12345678Z", "Tarjeta de crédito/débito", "4111111111111111", "Lesión de rodilla en recuperación"Detalle de la inscripción:
+Elena / Navarro Martínez / 12345678Z / elena@uclm.es / 600123456
+Fecha de inscripción: Hoy
+Método de pago: Tarjeta
+Precio total: 15,00 €
+Competiciones inscritas:
+"Liga Local de Futbol Sala", "Fútbol", 15/11/2026, 15,00 €, "Lesión de rodilla en recuperación"CU1_3Esc-1 / TransferenciaLista de Competiciones Disponibles"Liga Local de Futbol Sala"Datos del perfil, "12345678Z", "Transferencia", "ES9121000418450200051332", "Lesión de rodilla en recuperación"Detalle de la inscripción:
+Elena / Navarro Martínez / 12345678Z / elena@uclm.es / 600123456
+Fecha de inscripción: Hoy
+Método de pago: Transferencia
+Precio total: 15,00 €
+Competiciones inscritas:
+"Liga Local de Futbol Sala", "Fútbol", 15/11/2026, 15,00 €, "Lesión de rodilla en recuperación"CU1_4Esc-3 / filtrar por lugarLista de Competiciones Disponibles"Pabellon Municipal"Competiciones filtradas:
+"Liga Local de Futbol Sala", "Fútbol", 15/11/2026, "Pabellon Municipal", 15,00 €CU1_5Esc-3 / filtrar por tipo de deporteLista de Competiciones Disponibles"Baloncesto"Competiciones filtradas:
+"Torneo 3x3 de Baloncesto", "Baloncesto", 22/11/2026, "Pista Exterior Norte", 10,10 €CU1_6Esc-4 / desapuntarse de una competición en el paso 5Lista de Competiciones DisponiblesSeleccionadas: "Liga Local de Futbol Sala", "Torneo 3x3 de Baloncesto"
+Borrada: "Torneo 3x3 de Baloncesto"Competiciones seleccionadas:
+"Liga Local de Futbol Sala", "Fútbol", 15/11/2026, 15,00 €
+Precio total: 15,00 €CU1_7Esc-5 / carrito vacíoLista de Competiciones DisponiblesSeleccionada: "Liga Local de Futbol Sala"
+Borrada: "Liga Local de Futbol Sala"Botón "Inscribirse" deshabilitadoCU1_8Esc-6 / nombre vacíoLista de Competiciones Disponibles"Liga Local de Futbol Sala""", "Navarro Martínez", "12345678Z", "Bizum", "600123456""Errores: (*) El nombre es obligatorio."CU1_9Esc-6 / datos del pago vacíosLista de Competiciones Disponibles"Liga Local de Futbol Sala""Elena", "Navarro Martínez", "12345678Z", "Bizum", """Errores: (*) Los datos del pago son obligatorios."CU1_10Esc-7 / modificar competiciones con datos ya introducidosLista de Competiciones DisponiblesSeleccionadas: "Liga Local de Futbol Sala", "Torneo 3x3 de Baloncesto"
+Tras "Modificar competiciones" se borra: "Torneo 3x3 de Baloncesto"Datos del perfil, "12345678Z", "Bizum", "600123456"Competiciones seleccionadas:
+"Liga Local de Futbol Sala", "Fútbol", 15/11/2026, 15,00 €
+Se mantienen los datos del pago: "600123456"CU1_11Esc-2 / no hay competiciones con plazasNinguna (todas con 0 plazas)"No hay competiciones con plazas disponibles en este momento."
+Nota sobre el método de pago (FA4): el método de pago se elige en un desplegable que siempre tiene un valor, por lo que no puede quedar vacío y no se define un caso de prueba para él.
+3. Necesidades ambientales
+3.1 Hardware
+PC con procesador i3 o superior y 8 GB de RAM.
+3.2 Software
+•  Windows 10/11.
+•  .NET SDK, Visual Studio 2022 o Visual Studio Code con C# Dev Kit.
+•  SQL Server Express.
+•  Microsoft Edge o Google Chrome (el navegador se elige en _browser, archivo test/AppForSEII.UIT/Shared/UIC_UIT.cs) y Selenium WebDriver (paquetes NuGet Selenium.WebDriver y Selenium.Support).
+•  xUnit.
+3.3 Otros
+Los proyectos AppForSEII.API y AppForSEII.Web deben estar en ejecución. La URL de la web (http://localhost:5174/) se configura en UC_UIT._URI (archivo test/AppForSEII.UIT/Shared/UIC_UIT.cs).
+4. Requisitos procedurales especiales
+Antes de ejecutar cualquier caso de prueba, iniciar sesión con el usuario elena@uclm.es y la contraseña Password1234%.
+Antes de volver a ejecutar los casos CU1_1 - CU1_3, ejecutar el script dbo.CompeticionesInscritas.BorrarPruebas (carpeta test/AppForSEII.UIT/InscribirseCompeticion), que borra las inscripciones creadas por ejecuciones anteriores de esos casos.
+Para ejecutar el caso CU1_11 hay que dejar antes todas las competiciones sin plazas con el script dbo.Competiciones.Plazas0 y, al terminar, devolverles sus plazas con el script dbo.Competiciones.PlazasIniciales (misma carpeta). Por eso este caso está marcado con Skip en el código.
+5. Dependencias entre Casos de Prueba
+N/A
+
+
+GrupoSixSeven - UCLM
+
+
+
+  Versión:           1.1Casos de Prueba - Inscribirse a competición  Fecha:  11/dic/26AppForSEII - Inscribirse a competición
+
+ConfidentialGrupoSixSeven - UCLM, 2026iii
+
+ConfidentialGrupoSixSeven - UCLM, 20262
+

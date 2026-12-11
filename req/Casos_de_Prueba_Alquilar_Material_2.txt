@@ -1,0 +1,109 @@
+﻿
+
+Casos de Prueba - Alquilar material
+
+Versión 1.1
+   
+
+
+   
+Histórico de revisiones
+FechaVersiónDescripciónAutor10/dic/261.0Casos de prueba del caso de uso "Alquilar material" (flujo básico y flujos alternativos)Alejandro González Sánchez, José Manuel Bermúdez Valiente, Pablo Tárraga Martínez y Álvaro Gómez Fernández11/dic/261.1Revisión con las pruebas automatizadas de la rama developmentAlejandro González Sánchez, José Manuel Bermúdez Valiente, Pablo Tárraga Martínez y Álvaro Gómez Fernández
+
+Índice
+ TOC \o "1-3" 1. Elementos de prueba 1		
+ TOC \o "1-3" 2. Especificaciones de entrada/salida 1		
+ TOC \o "1-3" 3. Necesidades ambientales 5		
+3.1 Hardware 5		
+3.2 Software 5		
+3.3 Otros 5		
+ TOC \o "1-3" 4. Requisitos procedurales especiales 5		
+5. Dependencias entre Casos de Prueba 6		
+
+Casos de Pruebas
+1. Elementos de prueba
+Versión 1.0 del caso de uso Alquilar material (documento "Casos de uso B2 - Pabellón Deportivo"), implementado en el proyecto AppForSEII.Web mediante las páginas Blazor:
+•  ListarMaterialesParaAlquilar.razor (/alquileres/listmaterialesforalquilar): pasos 1-4, FA0, FA1, FA3 y FA4.
+•  CreateAlquiler.razor (/alquileres/createalquiler): pasos 5-6, FA2, FA3, FA4, FA5 y FA6.
+•  DetailAlquiler.razor (/alquileres/detailalquiler?IdAlquiler=X): paso 7.
+Los casos de prueba se automatizan con Selenium en el proyecto AppForSEII.UIT, carpeta AlquilarMaterial, clase CUAlquilarMaterial_UIT.
+2. Especificaciones de entrada/salida
+ID EscenarioFlujosEsc-1 - Alquiler realizado correctamenteFBEsc-2 - Filtrar materialesFB + FA0Esc-3 - Material no disponibleFB + FA1Esc-4 - Fecha de alquiler anterior a la actualFB + FA2Esc-5 - Alquiler no disponible (carrito vacío)FB + FA3Esc-6 - Borrar materiales del carritoFB + FA4Esc-7 - Error al rellenar el formularioFB + FA5Esc-8 - Modificar los materiales seleccionadosFB + FA6
+En los casos de prueba se usa la variable Lista de Materiales Disponibles, que describe los materiales que muestra el sistema (Nombre, Tipo de material, Tipo de deporte, Stock, Precio/ud.) ordenados por nombre:
+•  "Balón de baloncesto", "Balón", "Baloncesto", 8, 2,50 € (IdMaterial = 2)
+•  "Balón de fútbol reglamentario", "Balón", "Fútbol", 10, 3,50 € (IdMaterial = 1)
+•  "Raqueta de tenis", "Raqueta", "Tenis", 5, 4,00 € (IdMaterial = 3)
+Tipos de material: 1 = Balón, 2 = Raqueta, 3 = Protección.
+Y la variable Datos del perfil, con los datos que el sistema recupera del usuario conectado (peter@uclm.es):
+•  Nombre "Peter", Apellidos "Jackson", Email "peter@uclm.es", Teléfono "600987654". El DNI lo introduce el usuario: "87654321X".
+Con los métodos de pago "Efectivo" y "Metálico" el sistema no pide datos del pago. Salvo que se indique otra cosa, la fecha del alquiler es la que propone el sistema: Hoy+1, y la cantidad de cada material seleccionado es 1.
+IDEscenario / condiciónMateriales mostradosPrecio máx.Tipo materialMateriales seleccionadosDatos del formulario (Nombre, Apellidos, DNI, Teléfono, Método de pago, Datos del pago, Descripción)Resultado esperadoCU3_1Esc-1 / BizumLista de Materiales Disponibles"Balón de baloncesto"Datos del perfil, "87654321X", "Bizum", "600987654", "Entrenamiento"Detalle del alquiler:
+Peter / Jackson / 87654321X / peter@uclm.es / 600987654
+Fecha: Hoy+1
+Método de pago: Bizum
+Precio total: 2,50 €
+Materiales alquilados:
+"Balón de baloncesto", "Balón", "Baloncesto", 1, 2,50 €, 2,50 €, "Entrenamiento"CU3_2Esc-1 / EfectivoLista de Materiales Disponibles"Balón de baloncesto"Datos del perfil, "87654321X", "Efectivo", "", "Entrenamiento"Detalle del alquiler:
+Peter / Jackson / 87654321X / peter@uclm.es / 600987654
+Fecha: Hoy+1
+Método de pago: Efectivo
+Precio total: 2,50 €
+Materiales alquilados:
+"Balón de baloncesto", "Balón", "Baloncesto", 1, 2,50 €, 2,50 €, "Entrenamiento"CU3_3Esc-1 / Tarjeta de crédito/débitoLista de Materiales Disponibles"Balón de baloncesto"Datos del perfil, "87654321X", "Tarjeta de crédito/débito", "4111111111111111", "Entrenamiento"Detalle del alquiler:
+Peter / Jackson / 87654321X / peter@uclm.es / 600987654
+Fecha: Hoy+1
+Método de pago: Tarjeta
+Precio total: 2,50 €
+Materiales alquilados:
+"Balón de baloncesto", "Balón", "Baloncesto", 1, 2,50 €, 2,50 €, "Entrenamiento"CU3_4Esc-1 / TransferenciaLista de Materiales Disponibles"Balón de baloncesto"Datos del perfil, "87654321X", "Transferencia", "ES9121000418450200051332", "Entrenamiento"Detalle del alquiler:
+Peter / Jackson / 87654321X / peter@uclm.es / 600987654
+Fecha: Hoy+1
+Método de pago: Transferencia
+Precio total: 2,50 €
+Materiales alquilados:
+"Balón de baloncesto", "Balón", "Baloncesto", 1, 2,50 €, 2,50 €, "Entrenamiento"CU3_5Esc-1 / MetálicoLista de Materiales Disponibles"Balón de baloncesto"Datos del perfil, "87654321X", "Metálico", "", "Entrenamiento"Detalle del alquiler:
+Peter / Jackson / 87654321X / peter@uclm.es / 600987654
+Fecha: Hoy+1
+Método de pago: Metalico
+Precio total: 2,50 €
+Materiales alquilados:
+"Balón de baloncesto", "Balón", "Baloncesto", 1, 2,50 €, 2,50 €, "Entrenamiento"CU3_6Esc-2 / filtrar por precio menorLista de Materiales Disponibles3Materiales filtrados:
+"Balón de baloncesto", "Balón", "Baloncesto", 8, 2,50 €CU3_7Esc-2 / filtrar por tipo de materialLista de Materiales Disponibles2Materiales filtrados:
+"Raqueta de tenis", "Raqueta", "Tenis", 5, 4,00 €CU3_8Esc-2 / filtrar por precio y tipo sin resultadosLista de Materiales Disponibles32"No hay materiales disponibles para alquilar con los criterios seleccionados."CU3_9Esc-3 / se pide más cantidad que la disponibleLista de Materiales Disponibles"Raqueta de tenis" 6 veces (stock 5)"El material Raqueta de tenis no está disponible."CU3_10Esc-4 / fecha anterior a hoyLista de Materiales Disponibles"Balón de baloncesto"Fecha del alquiler: Hoy−1Ventana emergente "Fecha no válida":
+"La fecha del alquiler no puede ser anterior a la fecha actual."CU3_11Esc-5 / carrito vacíoLista de Materiales DisponiblesSeleccionado: "Balón de baloncesto"
+Borrado: "Balón de baloncesto"Botón "Realizar alquiler" deshabilitadoCU3_12Esc-6 / borrar un material en el paso 5Lista de Materiales DisponiblesSeleccionados: "Balón de fútbol reglamentario", "Raqueta de tenis"
+Borrado: "Raqueta de tenis"Materiales seleccionados:
+"Balón de fútbol reglamentario", "Balón", "Fútbol"
+Precio total: 3,50 €CU3_13Esc-7 / nombre vacíoLista de Materiales Disponibles"Balón de baloncesto""", "Jackson", "87654321X", "600987654", "Bizum", "600987654""(*) El nombre es obligatorio."CU3_14Esc-7 / apellidos vacíosLista de Materiales Disponibles"Balón de baloncesto""Peter", "", "87654321X", "600987654", "Bizum", "600987654""(*) Los apellidos son obligatorios."CU3_15Esc-7 / datos del pago vacíosLista de Materiales Disponibles"Balón de baloncesto""Peter", "Jackson", "87654321X", "600987654", "Bizum", """(*) Teléfono del Bizum: este dato del pago es obligatorio."CU3_16Esc-7 / DNI vacíoLista de Materiales Disponibles"Balón de baloncesto""Peter", "Jackson", "", "600987654", "Bizum", "600987654""The Dni field is required."CU3_17Esc-7 / DNI con longitud incorrectaLista de Materiales Disponibles"Balón de baloncesto""Peter", "Jackson", "1234", "600987654", "Bizum", "600987654""The field Dni must be a string with a minimum length of 9 and a maximum length of 9."CU3_18Esc-7 / teléfono vacíoLista de Materiales Disponibles"Balón de baloncesto""Peter", "Jackson", "87654321X", "", "Bizum", "600987654""The Telefono field is required."CU3_19Esc-8 / modificar materiales con datos ya introducidosLista de Materiales DisponiblesSeleccionados: "Balón de fútbol reglamentario", "Raqueta de tenis"
+Tras "Modificar materiales" se borra: "Raqueta de tenis"Datos del perfil, "87654321X", "Bizum", "600987654"Materiales seleccionados:
+"Balón de fútbol reglamentario", "Balón", "Fútbol"
+Se mantienen los datos del pago: "600987654"
+Nota sobre el método de pago (FA5): el método de pago se elige en un desplegable que siempre tiene un valor, por lo que no puede quedar vacío y no se define un caso de prueba para él.
+3. Necesidades ambientales
+3.1 Hardware
+PC con procesador i3 o superior y 8 GB de RAM.
+3.2 Software
+•  Windows 10/11.
+•  .NET SDK, Visual Studio 2022 o Visual Studio Code con C# Dev Kit.
+•  SQL Server Express.
+•  Microsoft Edge o Google Chrome (el navegador se elige en _browser, archivo test/AppForSEII.UIT/Shared/UIC_UIT.cs) y Selenium WebDriver (paquetes NuGet Selenium.WebDriver y Selenium.Support).
+•  xUnit.
+3.3 Otros
+Los proyectos AppForSEII.API y AppForSEII.Web deben estar en ejecución. La URL de la web (http://localhost:5174/) se configura en UC_UIT._URI (archivo test/AppForSEII.UIT/Shared/UIC_UIT.cs).
+4. Requisitos procedurales especiales
+Antes de ejecutar cualquier caso de prueba, iniciar sesión con el usuario peter@uclm.es y la contraseña OtherPass12$.
+Antes de volver a ejecutar los casos CU3_1 - CU3_5, ejecutar el script dbo.MaterialesAlquilados.BorrarPruebas (carpeta test/AppForSEII.UIT/AlquilarMaterial), que borra los alquileres creados por ejecuciones anteriores de esos casos para que los materiales vuelvan a tener todas sus unidades disponibles.
+5. Dependencias entre Casos de Prueba
+N/A
+
+
+GrupoSixSeven - UCLM
+
+
+
+  Versión:           1.1Casos de Prueba - Alquilar material  Fecha:  11/dic/26AppForSEII - Alquilar material
+
+ConfidentialGrupoSixSeven - UCLM, 2026iii
+
+ConfidentialGrupoSixSeven - UCLM, 20262
+

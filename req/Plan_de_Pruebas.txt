@@ -1,0 +1,140 @@
+﻿
+
+Plan de Pruebas
+
+Versión 1.0
+   
+
+
+   
+Histórico de revisiones
+FechaVersiónDescripciónAutor11/dic/261.0Plan de pruebas del Sprint 3: Inscribirse a competición, Inscribirse a clases deportivas, Alquilar material y Reservar pistaAlejandro González Sánchez, José Manuel Bermúdez Valiente, Pablo Tárraga Martínez y Álvaro Gómez Fernández
+
+Índice
+ TOC \o "1-3" 1. Introducción 1		
+1.1 Objetivos 1		
+1.2 Ámbito 1		
+1.3 Referencias 1		
+ TOC \o "1-3" 2. Elementos de prueba 1		
+ TOC \o "1-3" 3. Características que se deben probar 3		
+ TOC \o "1-3" 4. Características que no se van a probar 4		
+ TOC \o "1-3" 5. Aproximación 4		
+5.1 Pruebas funcionales 4		
+5.2 Pruebas de carga 4		
+5.3 Pruebas de rendimiento 4		
+5.4 Pruebas de seguridad 5		
+ TOC \o "1-3" 6. Criterios para decidir si pasa/falla un elemento 5		
+ TOC \o "1-3" 7. Criterios de suspensión y reanudación 5		
+7.1 Suspensión 5		
+7.2 Reanudación 5		
+ TOC \o "1-3" 8. Pruebas que se deben entregar 5		
+ TOC \o "1-3" 9. Tareas de prueba 6		
+ TOC \o "1-3" 10. Necesidades ambientales 6		
+10.1 Hardware 6		
+10.2 Software 6		
+10.3 Seguridad 6		
+10.4 Herramientas 6		
+10.5 Publicaciones 6		
+ TOC \o "1-3" 11. Responsabilidades 7		
+12. Aprobación 7		
+
+Plan de Pruebas
+1. Introducción
+Este documento describe el plan de pruebas de la aplicación AppForSEII - Pabellón Deportivo desarrollada por el equipo GrupoSixSeven en el Sprint 3. Sigue la estructura del estándar IEEE 829:1998 y cubre los cuatro casos de uso implementados en el sprint: Inscribirse a competición (CU-1), Inscribirse a clases deportivas (CU-2), Alquilar material (CU-3) y Reservar pista (CU-4).
+1.1 Objetivos
+•  Comprobar que la interfaz web desarrollada en Blazor soporta, en cada caso de uso, todos los pasos del flujo básico, todos sus flujos alternativos y su precondición (el usuario debe haber iniciado sesión).
+•  Automatizar los casos de prueba funcionales con Selenium para poder repetirlos tras cada cambio del código.
+•  Comprobar con pruebas unitarias que los métodos de acción GET y POST de la API usados por cada caso de uso se comportan correctamente.
+1.2 Ámbito
+Se prueban los cuatro casos de uso del Sprint 3 en su totalidad: la selección de elementos con filtros (competiciones, clases, materiales o pistas), el formulario de creación con sus validaciones y la página de detalle que se muestra al terminar.
+Caso de usoIdentificador de los casos de pruebaUsuario de pruebasInscribirse a competiciónCU1_1 - CU1_11elena@uclm.esInscribirse a clases deportivasCU2_1 - CU2_15elena@uclm.esAlquilar materialCU3_1 - CU3_19peter@uclm.esReservar pistaCU4_1 - CU4_14peter@uclm.es
+Quedan fuera del ámbito las páginas de la plantilla que no pertenecen a ningún caso de uso (Counter, Weather, Auth y la gestión de cuentas de ASP.NET Identity).
+1.3 Referencias
+•  Casos de uso B2 - Pabellón Deportivo.
+•  Casos de Prueba - Inscribirse a competición (versión 1.1).
+•  Casos de Prueba - Inscribirse a clases deportivas (versión 1.1).
+•  Casos de Prueba - Alquilar material (versión 1.1).
+•  Casos de Prueba - Reservar pista (versión 1.1).
+•  Plan de Pruebas: Explicación y Ejemplo [IEEE 829:1998] (campus virtual).
+•  Seminario "Pruebas funcionales con Selenium" (campus virtual).
+•  Repositorio del grupo: https://github.com/GrupoSixSeven/ISII2627GrupoSixSeven (rama development).
+2. Elementos de prueba
+Todos los elementos son la versión 1.0 de la rama development del repositorio.
+Caso de usoElementoDescripciónCU-1 Inscribirse a competiciónListCompeticionesParaInscribirse.razorSelección de competiciones con filtros (pasos 1-4, FA0, FA1, FA3)CU-1 Inscribirse a competiciónCreateInscripcionCompeticion.razorFormulario de la inscripción (pasos 5-6, FA2, FA4, FA5)CU-1 Inscribirse a competiciónDetailsInscripcionCompeticion.razorResumen de la inscripción (paso 7)CU-1 Inscribirse a competiciónCompeticionController.GetCompeticionesParaInscribirse, InscripcionController.CreateInscripcion / GetInscripcionAcciones GET y POST de la APICU-2 Inscribirse a clases deportivasListClasesParaInscribirse.razorSelección de clases con filtros (pasos 1-4, FA0, FA1, FA3)CU-2 Inscribirse a clases deportivasCreateInscripcion.razorFormulario de la inscripción (pasos 5-6, FA2, FA4, FA5)CU-2 Inscribirse a clases deportivasDetailInscripcion.razorResumen de la inscripción (paso 7)CU-2 Inscribirse a clases deportivasClaseDeportivaController.GetClasesDeportivas / CreateInscripcion, InscripcionClaseController.GetInscripcionAcciones GET y POST de la APICU-3 Alquilar materialListarMaterialesParaAlquilar.razorSelección de materiales con filtros (pasos 1-4, FA0, FA1, FA3, FA4)CU-3 Alquilar materialCreateAlquiler.razorFormulario del alquiler (pasos 5-6, FA2, FA4, FA5, FA6)CU-3 Alquilar materialDetailAlquiler.razorResumen del alquiler (paso 7)CU-3 Alquilar materialMaterialController.GetMaterialesParaAlquilar, AlquilerController.CreateAlquiler / GetAlquilerAcciones GET y POST de la APICU-4 Reservar pistaListarPistasParaReservar.razorSelección de pistas con filtros (pasos 1-4, FA0, FA1, FA4)CU-4 Reservar pistaCreateReserva.razorFormulario de la reserva (pasos 5-6, FA3, FA5, FA6)CU-4 Reservar pistaDetailsReserva.razorResumen de la reserva (paso 7)CU-4 Reservar pistaPistaController.GetPistasParaAlquilar, ReservaController.CreateReserva / GetReservaAcciones GET y POST de la APITodosInscripcionCompeticionStateContainer, InscripcionStateContainer, AlquilerMaterialStateContainer, ReservaStateContainerCarritos que guardan la selección entre las páginas de cada caso de uso
+3. Características que se deben probar
+Las referencias cruzadas llevan a los documentos de Casos de Prueba de cada caso de uso.
+Caso de usoCaracterísticaFlujoCasos de pruebaCU-1Inscripción con cada método de pago y detalleFBCU1_1 - CU1_3CU-1Sin competiciones con plazas disponiblesFA0CU1_11CU-1Filtrar por lugar y por tipo de deporteFA1CU1_4 - CU1_5CU-1Desapuntarse de una competición del carritoFA2CU1_6CU-1Botón "Inscribirse" no disponible con el carrito vacíoFA3CU1_7CU-1Errores al rellenar el formularioFA4CU1_8 - CU1_9CU-1Modificar competiciones sin perder los datosFA5CU1_10CU-2Inscripción con cada método de pago y detalleFBCU2_1 - CU2_3CU-2Sin clases con plazas disponiblesFA0CU2_15CU-2Filtrar por tipo de deporte, monitor y fechaFA1CU2_4 - CU2_6CU-2Eliminar una clase del carritoFA2CU2_7CU-2Botón "Inscribirse" no disponible con el carrito vacíoFA3CU2_8CU-2Errores al rellenar el formularioFA4CU2_9 - CU2_13CU-2Modificar clases sin perder los datosFA5CU2_14CU-3Alquiler con cada método de pago y detalleFBCU3_1 - CU3_5CU-3Filtrar por precio máximo y tipo de materialFA0CU3_6 - CU3_8CU-3Aviso de material no disponibleFA1CU3_9CU-3Ventana emergente si la fecha es anterior a hoyFA2CU3_10CU-3Botón "Realizar alquiler" no disponible con el carrito vacíoFA3CU3_11CU-3Borrar materiales del carritoFA4CU3_12CU-3Errores al rellenar el formularioFA5CU3_13 - CU3_18CU-3Modificar materiales sin perder los datosFA6CU3_19CU-4Reserva con cada método de pago y detalleFBCU4_1 - CU4_3CU-4Sin pistas disponiblesFA0CU4_13 - CU4_14CU-4Filtrar por tipo de deporte y fechaFA1CU4_4 - CU4_7CU-4Borrar pistas del carritoFA3CU4_8CU-4Botón "Hacer reserva" no disponible con el carrito vacíoFA4CU4_9CU-4Errores al rellenar el formularioFA5CU4_10 - CU4_11CU-4Modificar pistas sin perder los datosFA6CU4_12TodosPrecondición: el usuario debe haber iniciado sesiónPrecondiciónTodos (se inicia sesión antes de cada caso)
+4. Características que no se van a probar
+•  Método de pago vacío: se elige en un desplegable que siempre tiene un valor, por lo que no puede quedar vacío.
+•  Flujo alternativo 2 de Reservar pista: el caso de uso no lo define.
+•  Aspecto visual y diseño responsive: no forman parte de los requisitos de los casos de uso.
+•  Registro, recuperación de contraseña y envío de correos: pertenecen a la plantilla de ASP.NET Identity y no a los casos de uso.
+•  Pruebas de carga, rendimiento y seguridad: no se requieren en este sprint (ver el apartado Aproximación).
+5. Aproximación
+Cada miembro del equipo diseña, automatiza y ejecuta las pruebas de su caso de uso. Para diseñar los casos se usa la técnica de escenarios: un escenario por cada flujo (flujo básico y cada flujo alternativo) y, para cada escenario, uno o varios casos de prueba con datos concretos (valores válidos e inválidos). Un grupo de características se considera probado satisfactoriamente cuando todos sus escenarios tienen al menos un caso de prueba automatizado y todos pasan.
+5.1 Pruebas funcionales
+•  Pruebas de interfaz (Selenium): proyecto AppForSEII.UIT, con una carpeta por caso de uso (InscribirseCompeticion, InscribirseClases, AlquilarMaterial y ReservarPista). En cada carpeta hay una clase *PageObject* por página (selección, creación y detalle) que hereda de PageObject, y una clase de test (CUInscribirseCompeticion_UIT, CUInscribirseClases_UIT, CUAlquilarMaterial_UIT y CUReservarPista_UIT) que hereda de UC_UIT y reutiliza los métodos de los *PageObject*. Cada método de test lleva el identificador de los casos de prueba que cubre (por ejemplo, CU2_4_5_6_AF1_filteringbyTipoDeporteMonitorandFecha) y usa [Fact] o [Theory] cuando varios casos comparten pasos y solo cambian los datos.
+•  Pruebas unitarias (xUnit): proyecto AppForSEII.UT, sobre los métodos de acción GET y POST de la API con una base de datos SQLite en memoria (AppForSEII4SqliteUT). La sección *Assert* compara con Assert.Equal los objetos devueltos. Se busca una cobertura del 100 % de esos métodos de acción.
+5.2 Pruebas de carga
+No se realizan en este sprint.
+5.3 Pruebas de rendimiento
+No se realizan en este sprint.
+5.4 Pruebas de seguridad
+Solo se comprueba la precondición de los casos de uso: las páginas exigen que el usuario haya iniciado sesión ([Authorize]), y cada caso de prueba inicia sesión antes de empezar. No se realizan otras pruebas de seguridad.
+6. Criterios para decidir si pasa/falla un elemento
+•  Un caso de prueba pasa si el resultado obtenido coincide con el resultado esperado de su documento de Casos de Prueba; es decir, si se cumplen todas las aserciones (*Assert*) del método de test.
+•  Un caso de prueba falla si alguna aserción no se cumple o si se produce una excepción no esperada (por ejemplo, un elemento que no aparece en la página en 30 segundos).
+•  Un caso de uso pasa cuando pasan todos sus casos de prueba. Los casos marcados con Skip (FA0 que necesitan cambiar los datos con un script) se ejecutan aparte siguiendo los requisitos procedurales de su documento.
+7. Criterios de suspensión y reanudación
+7.1 Suspensión
+Las pruebas se suspenden si:
+•  La solución no compila.
+•  La API o la web no arrancan, o la web no puede conectar con la API.
+•  La base de datos no se puede crear o no contiene los datos del SeedData.
+•  Falla el inicio de sesión de los usuarios de pruebas.
+•  Los datos de la base de datos han quedado modificados por ejecuciones anteriores (plazas, unidades o reservas agotadas), lo que hace fallar casos que no tienen ningún error.
+7.2 Reanudación
+Una vez corregida la causa, se deja la base de datos en su estado inicial, se arrancan la API y la web, y se vuelven a ejecutar todos los casos de prueba (dotnet test en test/AppForSEII.UIT). Para dejar la base de datos en su estado inicial hay dos opciones:
+•  Regenerarla con dotnet ef database drop -f y dotnet ef database update en src/AppForSEII.API.
+•  Ejecutar los scripts de cada carpeta: dbo.CompeticionesInscritas.BorrarPruebas y dbo.Competiciones.PlazasIniciales (CU-1); dbo.ClasesInscritas.BorrarPruebas y dbo.ClasesDeportivas.PlazasIniciales (CU-2); dbo.MaterialesAlquilados.BorrarPruebas (CU-3); dbo.PistasReservadas.BorrarPruebas y dbo.Pistas.StockInicial (CU-4).
+8. Pruebas que se deben entregar
+•  Plan de Pruebas (este documento).
+•  Casos de Prueba - Inscribirse a competición.
+•  Casos de Prueba - Inscribirse a clases deportivas.
+•  Casos de Prueba - Alquilar material.
+•  Casos de Prueba - Reservar pista.
+•  Código de las pruebas funcionales: test/AppForSEII.UIT/<caso de uso>/*.cs y los scripts *.sql de cada carpeta.
+•  Código de las pruebas unitarias en test/AppForSEII.UT.
+•  Resultados de la ejecución (salida de dotnet test o Explorador de pruebas).
+9. Tareas de prueba
+Cada tarea la realiza el tester de cada caso de uso para su caso de uso.
+TareaDepende deResponsableEsfuerzoCuándoDiseñar los casos de pruebaCaso de uso aprobadoTester del caso de uso2 hSemana 13Redactar el documento de Casos de PruebaDiseño de los casosTester del caso de uso1 hSemana 13Redactar el Plan de PruebasCasos de prueba de los cuatro casos de usoEquipo1 hSemana 13Crear los *PageObject*Páginas Blazor terminadasTester del caso de uso2 hSemana 13Automatizar los casos de prueba y crear los scripts .sql*PageObject*Tester del caso de uso3 hSemana 13Ejecutar las pruebas y corregir erroresAutomatizaciónTester y desarrollador del caso de uso2 hSemana 13Commit, push y Pull Request a developmentPruebas en verdeTester del caso de uso0,5 hAntes del 11/12/2026
+10. Necesidades ambientales
+10.1 Hardware
+PC con procesador i3 o superior y 8 GB de RAM.
+10.2 Software
+Windows 10/11, .NET SDK 10, SQL Server Express y Microsoft Edge o Google Chrome (el navegador se elige en _browser, archivo test/AppForSEII.UIT/Shared/UIC_UIT.cs).
+10.3 Seguridad
+Usuarios de pruebas creados por el SeedData de la API:
+•  elena@uclm.es / Password1234% (CU-1 y CU-2).
+•  peter@uclm.es / OtherPass12$ (CU-3 y CU-4).
+10.4 Herramientas
+Visual Studio 2022 o Visual Studio Code, xUnit, Selenium WebDriver (paquetes NuGet Selenium.WebDriver y Selenium.Support), Entity Framework Core Tools (dotnet ef), extensión de SQL Server para ejecutar los scripts, Git y GitHub.
+10.5 Publicaciones
+Los documentos y el código de las pruebas se publican en la rama development del repositorio del grupo mediante una Pull Request por caso de uso, asociada a su tarea.
+11. Responsabilidades
+ResponsabilidadPersonaDiseño, automatización y ejecución de las pruebas de Inscribirse a competiciónAlejandro González SánchezDiseño, automatización y ejecución de las pruebas de Inscribirse a clases deportivasJosé Manuel Bermúdez ValienteDiseño, automatización y ejecución de las pruebas de Alquilar materialPablo Tárraga MartínezDiseño, automatización y ejecución de las pruebas de Reservar pistaÁlvaro Gómez FernándezCorrección de los errores encontradosDesarrollador de cada caso de usoPreparación del entorno (base de datos, API, web)Tester de cada caso de usoRevisión de las Pull RequestsScrum Master del equipo
+12. Aprobación
+NombreRolFechaFirmaAlejandro González SánchezTesterJosé Manuel Bermúdez ValienteTesterPablo Tárraga MartínezTesterÁlvaro Gómez FernándezTesterAlejandro González SánchezScrum Master
+
+
+GrupoSixSeven - UCLM
+
+
+
+  Versión:           1.0Plan de Pruebas  Fecha:  11/dic/26AppForSEII - Sprint 3
+
+ConfidentialGrupoSixSeven - UCLM, 2026iii
+
+ConfidentialGrupoSixSeven - UCLM, 20262
+
