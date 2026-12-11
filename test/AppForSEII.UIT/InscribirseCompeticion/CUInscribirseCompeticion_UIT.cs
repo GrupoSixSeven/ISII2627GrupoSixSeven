@@ -56,8 +56,8 @@ namespace AppForSEII.UIT.InscribirseCompeticion {
             //Wait for the page to finish changing,
             var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             wait.Until(d => d.FindElements(By.CssSelector(".loading, .spinner")).Count == 0);
-            listcompeticiones.WaitForBeingClickable(By.Id("CreateInscripcionCompeticion"));
-            _driver.FindElement(By.Id("CreateInscripcionCompeticion")).Click();
+            //we click the option of the menu and wait till the table is shown
+            listcompeticiones.NavigateFromMenu(By.Id("CreateInscripcionCompeticion"), By.Id("TableOfCompeticiones"));
         }
 
 

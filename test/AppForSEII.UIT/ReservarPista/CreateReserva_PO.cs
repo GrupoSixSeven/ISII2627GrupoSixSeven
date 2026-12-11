@@ -39,9 +39,27 @@ namespace AppForSEII.UIT.ReservarPista {
                 }
             });
             //then they are deleted before writing the new values
-            ReplaceText(FindNombre(), nombre);
-            ReplaceText(FindApellidos(), apellidos);
-            ReplaceText(FindDni(), dni);
+            //the page may overwrite the values written by the test when it is rendered again
+            //(it becomes interactive and loads the profile of the user), so we write them
+            //again till they are kept
+            var waitValuesKept = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
+            waitValuesKept.Until(d => {
+                try {
+                    ReplaceText(FindNombre(), nombre);
+                    ReplaceText(FindApellidos(), apellidos);
+                    ReplaceText(FindDni(), dni);
+                    System.Threading.Thread.Sleep(500); //time for the page to overwrite them
+                    return FindNombre().GetAttribute("value") == nombre &&
+                    FindApellidos().GetAttribute("value") == apellidos &&
+                    FindDni().GetAttribute("value") == dni;
+                }
+                catch (StaleElementReferenceException) {
+                    return false; // DOM changed while writing, retry
+                }
+                catch (UnknownErrorException) {
+                    return false; // DOM changed while writing, retry
+                }
+            });
 
             //create select element object
             SelectElement selectElement = new SelectElement(FindMetodoPago());

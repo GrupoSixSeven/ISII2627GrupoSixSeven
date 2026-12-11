@@ -40,7 +40,7 @@ namespace AppForSEII.API.Controllers
                 
                 .Where(m => 
                     (precioMaximo == null || m.Precio <= precioMaximo) 
-                    && (idTipoMaterial == null || m.IdTipoMaterial == idTipoMaterial)
+                    && (idTipoMaterial == null || m.TipoMaterial!.IdTipoMaterial == idTipoMaterial)
                 )
                 
                 

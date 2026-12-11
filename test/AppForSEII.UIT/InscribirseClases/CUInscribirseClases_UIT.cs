@@ -52,8 +52,8 @@ namespace AppForSEII.UIT.InscribirseClases {
             //Wait for the page to finish changing,
             var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             wait.Until(d => d.FindElements(By.CssSelector(".loading, .spinner")).Count == 0);
-            listclases.WaitForBeingClickable(By.Id("CreateInscripcion"));
-            _driver.FindElement(By.Id("CreateInscripcion")).Click();
+            //we click the option of the menu and wait till the table is shown
+            listclases.NavigateFromMenu(By.Id("CreateInscripcion"), By.Id("TableOfClases"));
         }
 
 

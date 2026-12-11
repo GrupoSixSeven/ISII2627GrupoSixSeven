@@ -134,6 +134,10 @@ namespace AppForSEII.UIT.Shared
                 {
                     return null; // DOM changed while checking, retry
                 }
+                catch (UnknownErrorException)
+                {
+                    return null; // "Node with given id does not belong to the document": DOM changed, retry
+                }
             });
 
         }
@@ -157,6 +161,10 @@ namespace AppForSEII.UIT.Shared
                 catch (StaleElementReferenceException)
                 {
                     return null; // DOM changed while checking, retry
+                }
+                catch (UnknownErrorException)
+                {
+                    return null; // "Node with given id does not belong to the document": DOM changed, retry
                 }
             });
 
@@ -184,8 +192,44 @@ namespace AppForSEII.UIT.Shared
                 {
                     return null; // DOM changed while checking, retry
                 }
+                catch (UnknownErrorException)
+                {
+                    return null; // "Node with given id does not belong to the document": DOM changed, retry
+                }
             });
  
+        }
+
+
+        //the menu is rendered again when the page becomes interactive (Blazor),
+        //so the option of the menu found may be replaced before clicking it.
+        //We retry the click until the element of the new page is really shown
+        public void NavigateFromMenu(By menuOption, By elementOfThePage)
+        {
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
+            wait.Until(d =>
+            {
+                try
+                {
+                    if (d.FindElements(elementOfThePage).Count > 0)
+                        return true; // we are already in the page
+                    d.FindElement(menuOption).Click();
+                    System.Threading.Thread.Sleep(1000); //time for the navigation
+                    return d.FindElements(elementOfThePage).Count > 0;
+                }
+                catch (NoSuchElementException)
+                {
+                    return false; // menu not rendered yet, retry
+                }
+                catch (StaleElementReferenceException)
+                {
+                    return false; // DOM changed while clicking, retry
+                }
+                catch (UnknownErrorException)
+                {
+                    return false; // "Node with given id does not belong to the document": DOM changed, retry
+                }
+            });
         }
 
 
