@@ -1,99 +1,0 @@
-﻿
-
-Casos de Prueba - Inscribirse a clases deportivas
-
-Versión 1.1
-   
-
-
-   
-Histórico de revisiones
-FechaVersiónDescripciónAutor10/dic/261.0Casos de prueba del caso de uso "Inscribirse a clases deportivas" (flujo básico y flujos alternativos)Alejandro González Sánchez, José Manuel Bermúdez Valiente, Pablo Tárraga Martínez y Álvaro Gómez Fernández11/dic/261.1Revisión con las pruebas automatizadas de la rama developmentAlejandro González Sánchez, José Manuel Bermúdez Valiente, Pablo Tárraga Martínez y Álvaro Gómez Fernández
-
-Índice
- TOC \o "1-3" 1. Elementos de prueba 1		
- TOC \o "1-3" 2. Especificaciones de entrada/salida 1		
- TOC \o "1-3" 3. Necesidades ambientales 5		
-3.1 Hardware 5		
-3.2 Software 5		
-3.3 Otros 5		
- TOC \o "1-3" 4. Requisitos procedurales especiales 5		
-5. Dependencias entre Casos de Prueba 6		
-
-Casos de Pruebas
-1. Elementos de prueba
-Versión 1.0 del caso de uso Inscribirse a clases deportivas (documento "Casos de uso B2 - Pabellón Deportivo"), implementado en el proyecto AppForSEII.Web mediante las páginas Blazor:
-•  ListClasesParaInscribirse.razor (/inscripcionclases/listclasesparainscribirse): pasos 1-4, FA0, FA1 y FA3.
-•  CreateInscripcion.razor (/inscripcionclases/createinscripcion): pasos 5-6, FA2, FA4 y FA5.
-•  DetailInscripcion.razor (/inscripcionclases/detailinscripcion?IdInscripcion=X): paso 7.
-Los casos de prueba se automatizan con Selenium en el proyecto AppForSEII.UIT, carpeta InscribirseClases, clase CUInscribirseClases_UIT.
-2. Especificaciones de entrada/salida
-ID EscenarioFlujosEsc-1 - Inscripción realizada correctamenteFBEsc-2 - No hay clases con plazas disponiblesFB + FA0Esc-3 - Filtrar clasesFB + FA1Esc-4 - Eliminar clases del carritoFB + FA2Esc-5 - Inscripción no disponible (carrito vacío)FB + FA3Esc-6 - Error al rellenar el formularioFB + FA4Esc-7 - Modificar las clases seleccionadasFB + FA5
-En los casos de prueba se usa la variable Lista de Clases Disponibles, que describe las clases con plazas libres que muestra el sistema (Descripción, Tipo de deporte, Monitor, Fecha y hora, Lugar, Nivel, Plazas, Precio) ordenadas por fecha:
-•  "Entrenamiento de técnica y posesión", "Fútbol", "Elena Navarro Martínez", 15/02/2027 18:00, "Pista 1", "Intermedio", 15, 7,50 € (IdClase = 1)
-•  "Iniciación al baloncesto", "Baloncesto", "Peter Jackson", 16/02/2027 19:00, "Pista 2", "Iniciación", 30, 6,00 € (IdClase = 2)
-•  "Perfeccionamiento de saque y volea", "Tenis", "Elena Navarro Martínez", 17/02/2027 17:30, "Pista 2", "Avanzado", 8, 10,00 € (IdClase = 3)
-Y la variable Datos del perfil, con los datos que el sistema recupera del usuario conectado (elena@uclm.es):
-•  Nombre "Elena", Apellidos "Navarro Martínez", Email "elena@uclm.es", Teléfono "600123456". El DNI lo introduce el usuario: "12345678Z".
-Salvo que se indique otra cosa, las plazas reservadas de cada clase seleccionada son 1.
-IDEscenario / condiciónClases mostradasTipo de deporteMonitorFechaClases seleccionadasDatos del formulario (Nombre, Apellidos, DNI, Método de pago, Datos del pago, Plazas, Observaciones)Resultado esperadoCU2_1Esc-1 / BizumLista de Clases Disponibles"Entrenamiento de técnica y posesión"Datos del perfil, "12345678Z", "Bizum", "600123456", 2, "Voy con una amiga"Detalle de la inscripción:
-Elena Navarro Martínez / 12345678Z / elena@uclm.es / 600123456
-Fecha de inscripción: Hoy
-Método de pago: Bizum
-Precio total: 15,00 €
-Clases inscritas:
-"Entrenamiento de técnica y posesión", "Fútbol", "Elena Navarro Martínez", 15/02/2027 18:00, 2, 7,50 €, "Voy con una amiga"CU2_2Esc-1 / Tarjeta de crédito/débitoLista de Clases Disponibles"Entrenamiento de técnica y posesión"Datos del perfil, "12345678Z", "Tarjeta de crédito/débito", "4111111111111111", 2, "Voy con una amiga"Detalle de la inscripción:
-Elena Navarro Martínez / 12345678Z / elena@uclm.es / 600123456
-Fecha de inscripción: Hoy
-Método de pago: Tarjeta
-Precio total: 15,00 €
-Clases inscritas:
-"Entrenamiento de técnica y posesión", "Fútbol", "Elena Navarro Martínez", 15/02/2027 18:00, 2, 7,50 €, "Voy con una amiga"CU2_3Esc-1 / TransferenciaLista de Clases Disponibles"Entrenamiento de técnica y posesión"Datos del perfil, "12345678Z", "Transferencia", "ES9121000418450200051332", 2, "Voy con una amiga"Detalle de la inscripción:
-Elena Navarro Martínez / 12345678Z / elena@uclm.es / 600123456
-Fecha de inscripción: Hoy
-Método de pago: Transferencia
-Precio total: 15,00 €
-Clases inscritas:
-"Entrenamiento de técnica y posesión", "Fútbol", "Elena Navarro Martínez", 15/02/2027 18:00, 2, 7,50 €, "Voy con una amiga"CU2_4Esc-3 / filtrar por tipo de deporteLista de Clases Disponibles"Tenis"Clases filtradas:
-"Perfeccionamiento de saque y volea", "Tenis", "Elena Navarro Martínez", 17/02/2027 17:30, "Pista 2", "Avanzado", 8, 10,00 €CU2_5Esc-3 / filtrar por monitorLista de Clases Disponibles"Peter"Clases filtradas:
-"Iniciación al baloncesto", "Baloncesto", "Peter Jackson", 16/02/2027 19:00, "Pista 2", "Iniciación", 30, 6,00 €CU2_6Esc-3 / filtrar por fechaLista de Clases Disponibles15/02/2027Clases filtradas:
-"Entrenamiento de técnica y posesión", "Fútbol", "Elena Navarro Martínez", 15/02/2027 18:00, "Pista 1", "Intermedio", 15, 7,50 €CU2_7Esc-4 / eliminar una clase en el paso 5Lista de Clases DisponiblesSeleccionadas: "Entrenamiento de técnica y posesión", "Iniciación al baloncesto"
-Borrada: "Iniciación al baloncesto"Clases seleccionadas:
-"Entrenamiento de técnica y posesión", "Fútbol", "Elena Navarro Martínez"
-Precio total: 7,50 €CU2_8Esc-5 / carrito vacíoLista de Clases DisponiblesSeleccionada: "Entrenamiento de técnica y posesión"
-Borrada: "Entrenamiento de técnica y posesión"Botón "Inscribirse" deshabilitadoCU2_9Esc-6 / nombre vacíoLista de Clases Disponibles"Entrenamiento de técnica y posesión""", "Navarro Martínez", "12345678Z", "Bizum", "600123456""Errores: (*) El nombre es obligatorio."CU2_10Esc-6 / apellidos vacíosLista de Clases Disponibles"Entrenamiento de técnica y posesión""Elena", "", "12345678Z", "Bizum", "600123456""Errores: (*) Los apellidos son obligatorios."CU2_11Esc-6 / datos del pago vacíosLista de Clases Disponibles"Entrenamiento de técnica y posesión""Elena", "Navarro Martínez", "12345678Z", "Bizum", """Errores: (*) Los datos del pago son obligatorios."CU2_12Esc-6 / DNI vacíoLista de Clases Disponibles"Entrenamiento de técnica y posesión""Elena", "Navarro Martínez", "", "Bizum", "600123456""The Dni field is required."CU2_13Esc-6 / DNI con longitud incorrectaLista de Clases Disponibles"Entrenamiento de técnica y posesión""Elena", "Navarro Martínez", "1234", "Bizum", "600123456""The field Dni must be a string with a minimum length of 9 and a maximum length of 9."CU2_14Esc-7 / modificar clases con datos ya introducidosLista de Clases DisponiblesSeleccionadas: "Entrenamiento de técnica y posesión", "Iniciación al baloncesto"
-Tras "Modificar clases" se borra: "Iniciación al baloncesto"Datos del perfil, "12345678Z", "Bizum", "600123456"Clases seleccionadas:
-"Entrenamiento de técnica y posesión", "Fútbol", "Elena Navarro Martínez"
-Se mantienen los datos del pago: "600123456"CU2_15Esc-2 / no hay clases con plazasNinguna (todas con 0 plazas)"No hay clases con plazas disponibles."
-Nota sobre el método de pago (FA4): el método de pago se elige en un desplegable que siempre tiene un valor, por lo que no puede quedar vacío y no se define un caso de prueba para él.
-Nota sobre las fechas: las clases del SeedData tienen fechas fijas (15/02/2027, 16/02/2027 y 17/02/2027), por lo que no dependen del día en que se crea la base de datos. Las pruebas automatizadas comparan la descripción, el tipo de deporte y el monitor de cada clase.
-3. Necesidades ambientales
-3.1 Hardware
-PC con procesador i3 o superior y 8 GB de RAM.
-3.2 Software
-•  Windows 10/11.
-•  .NET SDK, Visual Studio 2022 o Visual Studio Code con C# Dev Kit.
-•  SQL Server Express.
-•  Microsoft Edge o Google Chrome (el navegador se elige en _browser, archivo test/AppForSEII.UIT/Shared/UIC_UIT.cs) y Selenium WebDriver (paquetes NuGet Selenium.WebDriver y Selenium.Support).
-•  xUnit.
-3.3 Otros
-Los proyectos AppForSEII.API y AppForSEII.Web deben estar en ejecución. La URL de la web (http://localhost:5174/) se configura en UC_UIT._URI (archivo test/AppForSEII.UIT/Shared/UIC_UIT.cs).
-4. Requisitos procedurales especiales
-Antes de ejecutar cualquier caso de prueba, iniciar sesión con el usuario elena@uclm.es y la contraseña Password1234%.
-Las clases tienen fechas fijas (15/02/2027, 16/02/2027 y 17/02/2027), por lo que no hace falta crear la base de datos el mismo día en que se ejecutan las pruebas.
-Antes de volver a ejecutar los casos CU2_1 - CU2_3, ejecutar el script dbo.ClasesDeportivas.PlazasIniciales (carpeta test/AppForSEII.UIT/InscribirseClases), que devuelve a las clases las plazas del SeedData. Cada ejecución de esos tres casos gasta 6 plazas de la clase "Entrenamiento de técnica y posesión". Opcionalmente, el script dbo.ClasesInscritas.BorrarPruebas borra las inscripciones creadas por esos casos.
-Para ejecutar el caso CU2_15 hay que dejar antes todas las clases sin plazas con el script dbo.ClasesDeportivas.Plazas0 y, al terminar, ejecutar dbo.ClasesDeportivas.PlazasIniciales. Por eso este caso está marcado con Skip en el código.
-5. Dependencias entre Casos de Prueba
-N/A
-
-
-GrupoSixSeven - UCLM
-
-
-
-  Versión:           1.1Casos de Prueba - Inscribirse a clases deportivas  Fecha:  11/dic/26AppForSEII - Inscribirse a clases deportivas
-
-ConfidentialGrupoSixSeven - UCLM, 2026iii
-
-ConfidentialGrupoSixSeven - UCLM, 20262
-

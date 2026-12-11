@@ -1,99 +1,0 @@
-﻿
-
-Casos de Prueba - Reservar pista
-
-Versión 1.1
-   
-
-
-   
-Histórico de revisiones
-FechaVersiónDescripciónAutor10/dic/261.0Casos de prueba del caso de uso "Reservar pista" (flujo básico y flujos alternativos)Alejandro González Sánchez, José Manuel Bermúdez Valiente, Pablo Tárraga Martínez y Álvaro Gómez Fernández11/dic/261.1Revisión con las pruebas automatizadas de la rama developmentAlejandro González Sánchez, José Manuel Bermúdez Valiente, Pablo Tárraga Martínez y Álvaro Gómez Fernández
-
-Índice
- TOC \o "1-3" 1. Elementos de prueba 1		
- TOC \o "1-3" 2. Especificaciones de entrada/salida 1		
- TOC \o "1-3" 3. Necesidades ambientales 4		
-3.1 Hardware 4		
-3.2 Software 4		
-3.3 Otros 4		
- TOC \o "1-3" 4. Requisitos procedurales especiales 4		
-5. Dependencias entre Casos de Prueba 5		
-
-Casos de Pruebas
-1. Elementos de prueba
-Versión 1.0 del caso de uso Reservar pista (documento "Casos de uso B2 - Pabellón Deportivo"), implementado en el proyecto AppForSEII.Web mediante las páginas Blazor:
-•  ListarPistasParaReservar.razor (/reservarpista/listarpistasparareservar): pasos 1-4, FA0, FA1 y FA4.
-•  CreateReserva.razor: pasos 5-6, FA3, FA5 y FA6.
-•  DetailsReserva.razor: paso 7.
-Los casos de prueba se automatizan con Selenium en el proyecto AppForSEII.UIT, carpeta ReservarPista, clase CUReservarPista_UIT.
-El caso de uso no tiene flujo alternativo 2, por lo que no aparece en este documento.
-2. Especificaciones de entrada/salida
-ID EscenarioFlujosEsc-1 - Reserva realizada correctamenteFBEsc-2 - No hay pistas disponiblesFB + FA0Esc-3 - Filtrar pistasFB + FA1Esc-4 - Borrar pistas del carritoFB + FA3Esc-5 - Reserva no disponible (carrito vacío)FB + FA4Esc-6 - Error al rellenar el formularioFB + FA5Esc-7 - Modificar las pistas seleccionadasFB + FA6
-En los casos de prueba se usa la variable Lista de Pistas Disponibles, que describe las pistas que muestra el sistema (Nombre, Nº de personas, Tipo de deporte, Precio por día) ordenadas por nombre:
-•  "Campo de fútbol 7", 14, "Fútbol", 40,00 €
-•  "Pista de baloncesto", 10, "Baloncesto", 25,00 €
-•  "Pista de tenis 1", 4, "Tenis", 10,00 € (IdPista = 1)
-•  "Pista de tenis 2", 4, "Tenis", 12,00 € (IdPista = 2)
-Y la variable Datos del perfil, con los datos que el sistema recupera del usuario conectado (peter@uclm.es):
-•  Nombre "Peter", Apellidos "Jackson", Email "peter@uclm.es", Teléfono "600987654". El DNI lo introduce el usuario: "87654321X".
-Salvo que se indique otra cosa, la fecha de la reserva que se usa para filtrar es Hoy+5.
-IDEscenario / condiciónPistas mostradasTipo de deporteFechaPistas seleccionadasDatos del formulario (Nombre, Apellidos, DNI, Método de pago, Datos del pago, Observaciones)Resultado esperadoCU4_1Esc-1 / BizumLista de Pistas DisponiblesHoy+1"Pista de tenis 1"Datos del perfil, "87654321X", "Bizum", "600987654", "Reserva de prueba funcional"Detalle de la reserva:
-Peter Jackson / 87654321X / peter@uclm.es / 600987654
-Fecha de la reserva: Hoy+1
-Método de pago: Bizum
-Precio total: 10,00 €
-Pistas reservadas:
-"Pista de tenis 1", "Tenis", 4, 10,00 €, "Reserva de prueba funcional"CU4_2Esc-1 / Tarjeta de crédito/débitoLista de Pistas DisponiblesHoy+2"Pista de tenis 1"Datos del perfil, "87654321X", "Tarjeta de crédito/débito", "4111111111111111", "Reserva de prueba funcional"Detalle de la reserva:
-Peter Jackson / 87654321X / peter@uclm.es / 600987654
-Fecha de la reserva: Hoy+2
-Método de pago: Tarjeta
-Precio total: 10,00 €
-Pistas reservadas:
-"Pista de tenis 1", "Tenis", 4, 10,00 €, "Reserva de prueba funcional"CU4_3Esc-1 / TransferenciaLista de Pistas DisponiblesHoy+3"Pista de tenis 1"Datos del perfil, "87654321X", "Transferencia", "ES9121000418450200051332", "Reserva de prueba funcional"Detalle de la reserva:
-Peter Jackson / 87654321X / peter@uclm.es / 600987654
-Fecha de la reserva: Hoy+3
-Método de pago: Transferencia
-Precio total: 10,00 €
-Pistas reservadas:
-"Pista de tenis 1", "Tenis", 4, 10,00 €, "Reserva de prueba funcional"CU4_4Esc-3 / filtrar por tipo de deporte con varias pistasLista de Pistas Disponibles"Tenis"Hoy+5Pistas filtradas:
-"Pista de tenis 1", 4, "Tenis", 10,00 €
-"Pista de tenis 2", 4, "Tenis", 12,00 €CU4_5Esc-3 / filtrar por tipo de deporte con una pistaLista de Pistas Disponibles"Baloncesto"Hoy+5Pistas filtradas:
-"Pista de baloncesto", 10, "Baloncesto", 25,00 €CU4_6Esc-3 / filtrar por fechaLista de Pistas DisponiblesHoy+5Lista de Pistas Disponibles (las cuatro pistas)CU4_7Esc-3 / fecha anterior a hoyLista de Pistas DisponiblesHoy−1"La fecha de consulta no puede ser anterior a hoy."CU4_8Esc-4 / borrar una pista en el paso 5Lista de Pistas DisponiblesHoy+5Seleccionadas: "Pista de tenis 1", "Pista de tenis 2"
-Borrada: "Pista de tenis 2"Pistas seleccionadas:
-"Pista de tenis 1", "Tenis", 4, 10,00 €
-Precio total: 10,00 €CU4_9Esc-5 / carrito vacíoLista de Pistas DisponiblesHoy+5Seleccionada: "Pista de tenis 1"
-Borrada: "Pista de tenis 1"Botón "Hacer reserva" deshabilitadoCU4_10Esc-6 / nombre vacíoLista de Pistas DisponiblesHoy+5"Pista de tenis 1""", "Jackson", "87654321X", "Bizum", "600987654""Errores: (*) El nombre es obligatorio."CU4_11Esc-6 / apellidos vacíosLista de Pistas DisponiblesHoy+5"Pista de tenis 1""Peter", "", "87654321X", "Bizum", "600987654""Errores: (*) Los apellidos son obligatorios."CU4_12Esc-7 / modificar pistas con datos ya introducidosLista de Pistas DisponiblesHoy+5Seleccionadas: "Pista de tenis 1", "Pista de tenis 2"
-Tras "Modificar pistas" se borra: "Pista de tenis 2"Datos del perfil, "87654321X", "Bizum", "600987654"Pistas seleccionadas:
-"Pista de tenis 1", "Tenis", 4, 10,00 €
-Se mantienen los datos del pago: "600987654"CU4_13Esc-2 / no hay pistas del tipo de deporte elegidoLista de Pistas Disponibles"Pádel"Hoy+5"No hay pistas disponibles."CU4_14Esc-2 / todas las pistas sin stockLas cuatro pistas con stock 0Hoy+5Todas las pistas se muestran con stock 0 y como "No disponible"
-Nota sobre el método de pago (FA5): el método de pago se elige en un desplegable que siempre tiene un valor, por lo que no puede quedar vacío y no se define un caso de prueba para él.
-3. Necesidades ambientales
-3.1 Hardware
-PC con procesador i3 o superior y 8 GB de RAM.
-3.2 Software
-•  Windows 10/11.
-•  .NET SDK, Visual Studio 2022 o Visual Studio Code con C# Dev Kit.
-•  SQL Server Express.
-•  Microsoft Edge o Google Chrome (el navegador se elige en _browser, archivo test/AppForSEII.UIT/Shared/UIC_UIT.cs) y Selenium WebDriver (paquetes NuGet Selenium.WebDriver y Selenium.Support).
-•  xUnit.
-3.3 Otros
-Los proyectos AppForSEII.API y AppForSEII.Web deben estar en ejecución. La URL de la web (http://localhost:5174/) se configura en UC_UIT._URI (archivo test/AppForSEII.UIT/Shared/UIC_UIT.cs).
-4. Requisitos procedurales especiales
-Antes de ejecutar cualquier caso de prueba, iniciar sesión con el usuario peter@uclm.es y la contraseña OtherPass12$.
-Cada pista solo se puede reservar una vez por día, por lo que los casos CU4_1 - CU4_3 reservan la "Pista de tenis 1" en días distintos (Hoy+1, Hoy+2 y Hoy+3). Antes de volver a ejecutarlos, ejecutar el script dbo.PistasReservadas.BorrarPruebas (carpeta test/AppForSEII.UIT/ReservarPista), que borra las reservas creadas por ejecuciones anteriores para que la pista vuelva a estar disponible esos días.
-Para ejecutar el caso CU4_14 hay que dejar antes todas las pistas sin stock con el script dbo.Pistas.Stock0 y, al terminar, devolverles el stock con el script dbo.Pistas.StockInicial (misma carpeta). Por eso este caso está marcado con Skip en el código.
-5. Dependencias entre Casos de Prueba
-N/A
-
-
-GrupoSixSeven - UCLM
-
-
-
-  Versión:           1.1Casos de Prueba - Reservar pista  Fecha:  11/dic/26AppForSEII - Reservar pista
-
-ConfidentialGrupoSixSeven - UCLM, 2026iii
-
-ConfidentialGrupoSixSeven - UCLM, 20262
-
