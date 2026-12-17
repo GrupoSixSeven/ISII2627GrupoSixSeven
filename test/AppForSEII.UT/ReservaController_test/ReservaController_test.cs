@@ -66,6 +66,32 @@ namespace AppForSEII.UT.ReservaController_test
 
             Assert.IsType<NotFoundResult>(result);
         }
+        [Fact]
+        [Trait("Database", "WithoutFixture")]
+        [Trait("LevelTesting", "Unit Testing")]
+        public async Task id()
+        {
+            var mock = new Mock<ILogger<ReservaController>>();
+            ILogger<ReservaController> logger = mock.Object;
+            var controller = new ReservaController(_context, logger);
+
+            var result = await controller.GetReserva(0);
+
+            Assert.IsType<NotFoundResult>(result);
+        }
+        [Fact]
+        [Trait("Database", "WithoutFixture")]
+        [Trait("LevelTesting", "Unit Testing")]
+        public async Task idmayor()
+        {
+            var mock = new Mock<ILogger<ReservaController>>();
+            ILogger<ReservaController> logger = mock.Object;
+            var controller = new ReservaController(_context, logger);
+
+            var result = await controller.GetReserva(1+(int.MinValue + 100)*(-1));
+
+            Assert.IsType<NotFoundResult>(result);
+        }
 
         [Fact]
         [Trait("Database", "WithoutFixture")]
