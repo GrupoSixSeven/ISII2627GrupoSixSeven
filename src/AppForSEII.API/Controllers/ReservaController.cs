@@ -26,6 +26,11 @@ namespace AppForSEII.API.Controllers
         [ProducesResponseType((int)HttpStatusCode.NotFound)]
         public async Task<ActionResult> GetReserva(int id)
         {
+            if (id<=0 || id > 1+(int.MinValue + 100)*(-1))
+            {
+                _logger.LogError("Error: Id negativo o 0 o Id mayor que valorminmás100por-1");
+                return NotFound();
+            }
             if (_context.Reservas == null)
             {
                 _logger.LogError("Error: La tabla Reservas no existe");
