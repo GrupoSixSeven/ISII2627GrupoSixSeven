@@ -54,6 +54,7 @@ namespace AppForSEII.UT.AlquilerController_test
         [Fact]
         [Trait("Database", "WithoutFixture")]
         [Trait("LevelTesting", "Unit Testing")]
+
         public async Task GetAlquiler_NotFound_test()
         {
 
@@ -89,6 +90,26 @@ namespace AppForSEII.UT.AlquilerController_test
             var eq = expectedAlquiler.Equals(alquilerDTOActual);
 
             Assert.Equal(expectedAlquiler, alquilerDTOActual);
+
+        }
+
+        [Theory]
+        [InlineData(-1)]
+        [InlineData(1+((100+int.MinValue)*(-1)))]
+        [Trait("Database", "WithoutFixture")]
+        [Trait("LevelTesting", "Unit Testing")]
+        
+        public async Task GetAlquiler_Negativo_Mayor_test(int id)
+        {
+
+            var mock = new Mock<ILogger<AlquilerController>>();
+            ILogger<AlquilerController> logger = mock.Object;
+
+            var controller = new AlquilerController(_context, logger);
+
+            var result = await controller.GetAlquiler(id);
+
+            Assert.IsType<NotFoundResult>(result);
 
         }
     }
