@@ -53,21 +53,21 @@ namespace AppForSEII.UT.InscripcionController_test
             _context.SaveChanges();
         }
 
-        [Fact]
-        [Trait("Database", "WithoutFixture")]
-        [Trait("LevelTesting", "Unit Testing")]
-        public async Task GetInscripcion_NotFound_test()
+       
+        [Theory]
+        [InlineData(-1)]
+        [InlineData(0)]
+        [InlineData(int.MinValue)]
+        public async Task GetInscripcion_id_negativo_o_intMinValue(int id)
         {
             var mock = new Mock<ILogger<InscripcionController>>();
-            ILogger<InscripcionController> logger = mock.Object;
+            var controller = new InscripcionController(_context, mock.Object);
+            var result = await controller.GetInscripcion(id);
+            Assert.IsType<NotFoundObjectResult>(result);
 
-            var controller = new InscripcionController(_context, logger);
+            
 
-            var result = await controller.GetInscripcion(0);
-
-            Assert.IsType<NotFoundResult>(result);
         }
-
         [Fact]
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
