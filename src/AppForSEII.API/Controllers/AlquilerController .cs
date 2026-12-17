@@ -28,6 +28,12 @@ namespace AppForSEII.API.Controllers
         [ProducesResponseType((int)HttpStatusCode.NotFound)]
         public async Task<ActionResult> GetAlquiler(int id)
         {
+            if (id <= 0 || id >(100+int.MinValue)*(-1))
+            {
+                _logger.LogError($"Error: El id {id} no puede ser negativo ni tampoco mayor a la suma de 100 al valor minimo de un entero multiplicado por -1");
+                return NotFound();
+                
+            }
             var alquiler = await _context.Alquileres
                 .Where(a => a.IdAlquiler == id)
                     .Include(a => a.Cliente) 
