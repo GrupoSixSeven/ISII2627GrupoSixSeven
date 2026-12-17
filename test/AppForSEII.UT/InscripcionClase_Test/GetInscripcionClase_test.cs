@@ -95,5 +95,36 @@ namespace AppForSEII.UT.InscripcionClaseController_test
             var inscripcionDTOActual = Assert.IsType<InscripcionClaseDetailDTO>(okResult.Value);
             Assert.Equal(expectedInscripcion, inscripcionDTOActual);
         }
+
+         [Fact]
+        [Trait("Database", "WithoutFixture")]
+        [Trait("LevelTesting", "Unit Testing")]
+        public async Task examen_0()
+        {
+            var mock = new Mock<ILogger<InscripcionClaseController>>();
+            ILogger<InscripcionClaseController> logger = mock.Object;
+            var controller = new InscripcionClaseController(_context, logger);
+
+            var result = await controller.GetInscripcion(0);
+
+           
+            Assert.IsType<NotFoundResult>(result);
+        }
+
+
+         [Fact]
+        [Trait("Database", "WithoutFixture")]
+        [Trait("LevelTesting", "Unit Testing")]
+        public async Task examen_MinValue()
+        {
+            var mock = new Mock<ILogger<InscripcionClaseController>>();
+            ILogger<InscripcionClaseController> logger = mock.Object;
+            var controller = new InscripcionClaseController(_context, logger);
+
+            var result = await controller.GetInscripcion(1+(int.MinValue + 100) * (-1));
+
+           
+            Assert.IsType<NotFoundResult>(result);
+        }
     }
 }

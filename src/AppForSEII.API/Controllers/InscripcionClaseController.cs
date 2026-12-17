@@ -25,8 +25,20 @@ namespace AppForSEII.API.Controllers
         [Route("[action]")]
         [ProducesResponseType(typeof(InscripcionClaseDetailDTO), (int)HttpStatusCode.OK)]
         [ProducesResponseType((int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(String), (int)HttpStatusCode.BadRequest)]
+
         public async Task<ActionResult> GetInscripcion(int id)
         {
+
+            if(id==0 || id > (int.MinValue + 100)* (-1))
+            {
+                 _logger.LogError("Error este id no se permite");
+                return NotFound();
+            }
+            
+
+                
+            
             if (_context.Inscripciones == null)
             {
                 _logger.LogError("Error: La tabla Inscripciones no existe");
