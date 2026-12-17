@@ -24,8 +24,15 @@ namespace AppForSEII.API.Controllers
         [Route("[action]")]
         [ProducesResponseType(typeof(InscripcionDetailDTO), (int)HttpStatusCode.OK)]
         [ProducesResponseType((int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(ValidationProblemDetails),(int)HttpStatusCode.NotFound)]
+
         public async Task<ActionResult> GetInscripcion(int id)
         {
+            if (id <= 0 || (id > (int.MinValue +100) * -1))
+            {
+                ModelState.AddModelError("id", "id no encontrado");
+                return NotFound(new ValidationProblemDetails(ModelState));
+            }
             var inscripcion = await _context.Inscripciones
                 .Where(i => i.Id == id)
                     .Include(i => i.Cliente) 
